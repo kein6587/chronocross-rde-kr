@@ -2,7 +2,7 @@
  "_comment": "tools/rd_kr.ps1: Korean RADICAL DREAMERS in the Japanese slot. Korean text from text/rd (shk-game-kr-translation, CC BY-NC-SA 4.0) goes into the JP column of translate.txt. RD's own Japanese mode draws the ROM's text and never reads that column, so the exe is patched: with the launcher's Language=5 (Japanese) RD runs its translated-text mode (the one English uses) but takes the text column, the menu strings and the subtitle image from the Japanese slot. Every other launcher language works as before.",
  "dat_sha256": "282E12DF3F29346496E0D534CC6D708C49C85B7DCD4F8706A687E7527224344F",
  "exe_sha256": "1D5E2B0393EAEBBB568379C0660F54B10607B6D495CAB6B6C7750180E99FAFEB",
- "hero": "세르쥬",
+ "hero": "세르주",
  "sheets": "text/rd",
  "fixes": "text/rd_fix.json",
  "column": "JP",

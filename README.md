@@ -6,24 +6,22 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
 
 ## 내려받기
 
-공개 설치 파일은 아직 올리지 않았습니다. 그때까지는 직접 빌드합니다(아래 '빌드와 배포').
+**[설치 파일 내려받기 (최신 릴리스)](https://github.com/kein6587/chronocross-rde-kr/releases/latest)**: 릴리스의 `ChronoCrossKorean-<버전>.zip`(0.1.6: 약 13 MB)을 받습니다. 릴리스 노트에 그 ZIP의 SHA-256이 있습니다.
 
-설치 파일에는 게임 파일이 들어 있지 않습니다. 바꾸는 게임 파일(`lang.dat`·`font.dat`·`radicaldreamers.dat`, OpenCross 모드의 `hd.dat`·`ui.dat`)과 오프닝·엔딩 자막 영상은 설치할 때 그 PC의 게임 파일로 만듭니다. 패키지에는 새로 넣는 부분(한국어 글, 한글 글꼴, 한국어 그림)과, 나머지를 원본의 어디에서 가져올지 적은 패치만 있습니다(약 14 MB).
+설치 파일에는 게임 파일이 들어 있지 않습니다. 바꾸는 게임 파일(`lang.dat`·`font.dat`·`radicaldreamers.dat`, OpenCross 모드의 `hd.dat`·`ui.dat`)과 오프닝·엔딩 자막 영상은 설치할 때 그 PC의 게임 파일로 만듭니다. 패키지에는 새로 넣는 부분(한국어 글, 한글 글꼴, 한국어 그림)과, 나머지를 원본의 어디에서 가져올지 적은 패치만 있습니다.
 
 ### 설치
 
-아래는 설치 파일 폴더(`ChronoCrossKorean`)의 사용법입니다.
-
 1. 게임(런처 포함)과 OpenCross를 종료합니다.
-2. 설치 파일 폴더의 `설치.bat` 을 더블클릭합니다. 게임 폴더는 자동으로 찾습니다.
+2. 받은 ZIP의 압축을 풀고 `ChronoCrossKorean` 폴더의 `설치.bat` 을 더블클릭합니다. 게임 폴더는 자동으로 찾습니다.
    - "Windows의 PC 보호" 창이 뜨면 [추가 정보] > [실행]을 누르세요.
-   - 인터넷에서 받은 ZIP이면 압축을 풀기 전에 ZIP 파일 속성에서 '차단 해제'를 체크하면 이 창이 뜨지 않습니다.
+   - 압축을 풀기 전에 ZIP 파일 속성에서 '차단 해제'를 체크하면 이 창이 뜨지 않습니다.
 3. Steam에서 플레이를 누르고, 런처 맨 위의 **OPENCROSS** 버튼을 누릅니다. 처음부터 선택되어 있어 Enter만 눌러도 됩니다.
    - 이 버튼은 OpenCross의 `XINPUT9_1_0.dll` 이 있어야 생깁니다(아래 준비물).
    - 공식 실행 파일로 하려면 CHRONO CROSS 버튼을 누릅니다.
    - RADICAL DREAMERS 버튼도 크로노 크로스처럼 런처 언어가 日本語일 때 한국어로 나옵니다(설치하면 런처 언어가 日本語로 바뀝니다).
 
-되돌리려면 `제거.bat` 을 실행합니다. 원본은 게임 폴더의 `ChronoCrossKorean_backup` 에 보관했다가 되돌립니다.
+되돌리려면 `제거.bat` 을 실행합니다. 원본은 게임 폴더의 `ChronoCrossKorean_backup` 에 보관했다가 되돌립니다. 새 판은 이전 판 위에 그대로 설치합니다(먼저 제거하지 않아도 됩니다).
 
 **바뀌는 것**
 - 공식 실행 파일과 OpenCross 공통: `data\lang.dat`, `data\font.dat`(대사·메뉴·글꼴), 공식 런처 설정의 언어(일본어 슬롯)
@@ -71,7 +69,7 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
 
 ## 저작권과 라이선스
 
-자세한 것은 [`LICENSE`](LICENSE)에 있습니다.
+자세한 것은 [`LICENSE`](LICENSE)에 있습니다. 설치 파일에는 그 안에 든 것의 저작권 고지와 라이선스 전문(MIT, OFL 1.1, GPL-3.0)을 모은 `라이선스.txt`(원본은 `installer/라이선스.txt`)가 들어 있습니다.
 
 - **코드**(`tools/`, `installer/`, `tests/`): MIT. `tools/rd_kr.cs`·`tools/kr_patch.cs` 의 글꼴 암호 풀기(`RdCrypt`)는 shk 저장소의 `tools/rdcrypt.py`(MIT)를 옮긴 것이라 그 저작권·허락 문구도 함께 적었습니다.
 - **크로노 크로스 한국어:** hospi0의 번역을 PC판으로 옮겨 씁니다. hospi0의 번역 표는 이 저장소에 없고, 하위 모듈 `hospi0/` 이 hospi0 저장소의 커밋 `3653125`(v0.91)를 가리킵니다. `text/override.tsv`·`tools/ui_overrides.py` 의 대사 130줄도 그 번역을 PC판 문구에 맞춰 고친 것입니다. 이 저장소의 라이선스는 hospi0의 번역에 미치지 않습니다.
@@ -80,7 +78,9 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
 - **글꼴**(`fonts/`): SIL OFL 1.1
 - **게임:** 게임 파일과 원문 대사는 이 저장소에 없습니다. 설치 파일에도 게임 파일은 없고, 설치할 때 그 PC의 게임 파일로 만듭니다(아래 '빌드와 배포'). 원문을 가리켜야 하는 곳은 짧은 UI 낱말이나 원문의 해시(`text/rd/` 의 `jh`·`eh`, `text/movie_kr.tsv` 의 `jh`)만 씁니다. 빌드는 각자의 게임 파일로 합니다(`tools\setup.py`).
 
-## 상태 (0.1.5, 2026-12-04)
+## 상태 (0.1.6, 2026-12-04)
+
+0.1.6에서 바뀐 것은 넷입니다: 설치 파일에서 게임 파일을 뺌(패치만 넣고 설치할 때 그 PC의 원본으로 만듦, ZIP 약 85 MB → 13 MB), OpenCross의 시작 주의 화면 2장을 한국어로, RADICAL DREAMERS의 이름을 본편 번역에 맞춤(세르주, 자코츠 대령, 일란자), 저작권·라이선스 고지(`라이선스.txt`). **0.1.6은 0.1.5 위에 설치해 크로노 크로스와 RADICAL DREAMERS의 한국어가 깨지지 않고 나오는 것을 게임 화면에서 봤습니다. RD의 이름 맞춤은 그 뒤에 바꾼 것이라 파일로만 확인했고, 시작 주의 화면은 OpenCross v0.8.2에서 봤습니다.**
 
 0.1.5에서 바뀐 것은 셋입니다: RADICAL DREAMERS를 일본어 슬롯으로 옮김, 패치에서 영상 파일을 뺌(설치할 때 만듦), 대사·메뉴 텍스트 점검과 수정. **0.1.5의 RADICAL DREAMERS는 첫 화면부터 첫 대사, ESC 메뉴, 게임 안 메뉴까지 게임 화면에서 확인했고, 크로노 크로스의 고친 대사는 파일과 코드로만 확인했습니다**(아래 '확인한 것').
 
@@ -91,20 +91,24 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
   - 다른 런처 언어는 원래대로입니다. 영어 칸과 영어 메뉴 문구는 건드리지 않아, 런처에서 English를 고르면 영어 RD가 나옵니다.
   - 0.1.3~0.1.4는 번역을 영어 칸에 넣고 `config.ini` 의 `RDLangKR` 키로 골랐습니다. 그 줄은 0.1.5 설치기가 지웁니다.
   - 첫 화면(가운데 정렬): 이 화면의 줄은 앞에 빈칸을 넣어 가운데로 보냅니다. 번역문의 빈칸 수가 한글 폭과 맞지 않아 한쪽으로 쏠렸던 줄을, 만든 글꼴의 글자 폭으로 줄의 가운데가 영어 줄의 가운데와 같아지게 빈칸 수를 다시 셉니다(`tools\rd_kr.json` 의 `centre`).
-  - 번역 시트는 그대로 두고, 화면 모양이 어긋나는 9곳만 빌드할 때 고칩니다(`text\rd_fix.json`: 들여쓰기 5곳, 다음 행과 붙는 말줄임표 2곳, 글꼴에 없는 전각 빈칸 2곳).
+  - 번역 시트는 그대로 두고, 빌드할 때 25곳만 고칩니다(`text\rd_fix.json`). 화면 모양이 어긋나는 9곳(들여쓰기 5곳, 다음 행과 붙는 말줄임표 2곳, 글꼴에 없는 전각 빈칸 2곳)과, 본편과 다르게 옮긴 이름 16곳입니다.
+  - 본편과 다르게 옮긴 이름은 본편(hospi0 번역)을 따릅니다(0.1.6): 주인공 세르주(시트의 `[NAME]` 을 채우는 이름, 0.1.5까지는 세르쥬), 리델의 아버지 자코츠 대령(시트는 사골 대좌·바이퍼 장군, 그를 부르는 장군님: 5곳), 하얀 성검 일란자(시트는 일란저: 11곳). 두 번역에 함께 나오는 다른 이름(키드, 길, 리델, 야마네코, 루카, 얼어붙은 불꽃, 아카시아 용기사단, 그랜드리온, 파레포리 등)은 이미 같습니다.
   - exe의 메뉴 문구도 한국어입니다: 게임 종료, 처음부터, 이어서 하기, 데이터 없음, 스테레오·모노·서라운드, 이름 입력, START/Space로 결정. START·Space 아이콘은 영어 문장의 빈칸 자리에 그려져서, 한국어 문장도 같은 자리에 빈칸을 뒀습니다.
   - ESC 메뉴·종료 확인 창·조작 도움말은 런처 언어를 따라 `lang.dat`·`font.dat` 의 일본어 슬롯(크로노 크로스와 같은 한국어)을 읽습니다. 0.1.4까지는 영어였습니다. ESC 메뉴, 키 바인딩 화면, 조작 도움말이 한국어로 나오는 것을 게임 화면에서 봤습니다(종료 확인 창은 보지 않음). 조작 도움말의 `Ok` 는 일본어판 원문(`ui_configmenu.txt` 66)도 `Ok` 라 그대로 둡니다.
-  - 주인공 이름은 세르쥬로 고정입니다. 기본 이름 "Serge" 가 RD가 읽는 어느 파일에도 없어(exe의 "Serge" 문자열 3개를 바꿔도 그대로였습니다) 대사의 `[NAME]` 을 세르쥬로 바꿔 넣습니다. 이름 입력 화면은 로마자 글자표 그대로이고, 거기서 정한 이름은 대사에 나오지 않습니다(shk 패치와 같은 방식).
+  - 주인공 이름은 세르주로 고정입니다. 기본 이름 "Serge" 가 RD가 읽는 어느 파일에도 없어(exe의 "Serge" 문자열 3개를 바꿔도 그대로였습니다) 대사의 `[NAME]` 을 세르주로 바꿔 넣습니다. 이름 입력 화면은 로마자 글자표 그대로이고, 거기서 정한 이름은 대사에 나오지 않습니다(shk 패치와 같은 방식).
   - 영어로 남는 것: 시작할 때 나오는 조작 안내 그림 2장(`hd.dat` 의 `userguide/rdsteampad_<언어>.png`, `rdsteamkey_<언어>.png`: 일본어판 그림은 일본어라 영어판을 씁니다), 키 그림, 이름 입력 글자표
   - 확인한 것
+    - 게임 화면(0.1.6, 0.1.5 위에 설치, 2026-12-04): 한국어가 깨지지 않고 나옴(이름을 본편에 맞추기 전의 빌드)
     - 게임 화면(0.1.5, 일본어 슬롯, 2026-12-04, 1920×1080): 첫 화면, 프롤로그, 이름 입력(문구와 START·Space 아이콘), 첫 대사(줄바꿈, ▽), ESC 메뉴·키 바인딩 화면·조작 도움말, 게임 안 메뉴(I: 게임 종료, 스테레오, 데이터 없음)
       - 첫 화면의 한국어 줄은 가운데가 게임 화면 가운데에서 오른쪽으로 11px입니다(빈칸 하나가 약 12.5px). 같은 화면의 다른 두 줄도 오른쪽으로 8px, 18.5px라 그 사이에 옵니다.
     - 게임 화면(0.1.3, 영어 칸일 때): 오프닝, 타이틀, 이름 입력, 대사(기울임 포함), 선택지, 게임 안 메뉴
     - 파일과 코드(0.1.5): 고친 exe의 해시, 일본어 칸 7,718줄, 영어 칸 그대로, 글꼴에 없는 글자 0, 영어 칸과 견준 줄 모양(`tools\text_check.py --rd`), 설치·갱신·제거(`tests\installer_check.ps1`)
-    - 아직 못 본 것(0.1.5): 타이틀 화면(부제 그림, 처음부터·이어서 하기), 조작 안내 그림, 선택지, 기울임 대사, 저장·불러오기, 종료 확인 창
+    - 파일과 코드(0.1.6, 이름 맞춤): `translate.txt` 에서 바뀐 191행(일본어 칸)이 모두 이 이름 바꿈뿐이고 다른 칸과 멤버는 그대로, `tools\text_check.py --rd` 문제 0
+    - 아직 못 본 것: 타이틀 화면(부제 그림, 처음부터·이어서 하기), 조작 안내 그림, 선택지, 기울임 대사, 저장·불러오기, 종료 확인 창, 0.1.6에서 바꾼 이름이 나오는 장면
 - **글꼴:** 나눔스퀘어라운드(큰 글꼴)와 Neo둥근모(작은 글꼴)를 썼습니다.
 - **OpenCross (확인한 버전 v0.8.3):**
   - 시작 주의 화면 2장(무단 배포 주의, 미성년자 안내: 모드의 `ui.dat`, `tools\img_notice.ps1`). 공식 실행 파일도 같은 그림을 띄우지만 그쪽은 일본어 그대로입니다.
+    - 게임 화면은 OpenCross v0.8.2에서 `tests\boot_shots.ps1` 로 봤습니다. v0.8.3도 이 그림을 모드에서 읽는 것은 소스로만 확인했습니다.
   - 조작 안내 이미지, 상태 표시 이미지
   - 자막 영상 3개: 오프닝 `a01op`(시 2연, 12줄), 엔딩 `b28end`(엔딩의 글 3연, 18줄), `final`(마지막 글 4줄)의 일본어 글을 지우고 한국어로 얹습니다. 엔딩의 글은 hospi0 번역에 없어 새로 옮겼습니다(`text/movie_kr.tsv`).
     - 0.1.5부터 영상은 패치에 넣지 않고 설치할 때 만듭니다. 패키지에는 한국어 줄을 그린 그림(`payload\movie\<영상>.layers`, 합쳐 1 MB 미만)과 만드는 프로그램의 소스(`movie_kr.cs`)만 있습니다. 설치기가 그 PC의 `csc.exe`(.NET Framework)로 컴파일해 게임의 `data\movie.dat` 에서 여섯 언어판을 꺼내 만듭니다.
@@ -116,7 +120,7 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
 - **남은 일:**
   - 공식 실행 파일용 안내 이미지·영상·배경: `hd.dat` 재포장과 Bink 2 인코더 라이선스가 필요합니다.
   - 엔딩 영상·족자 번역 검수, 배경 글씨 더 찾기, 클래식(SD) 모드, 실제 플레이 점검
-  - RADICAL DREAMERS: 0.1.5에서 아직 못 본 화면(타이틀, 선택지, 기울임 대사, 저장·불러오기) 확인, 조작 안내 그림, 번역 검수(shk 시트 7,719줄 중 검수 표시는 52줄)
+  - RADICAL DREAMERS: 아직 못 본 화면(타이틀, 선택지, 기울임 대사, 저장·불러오기, 0.1.6에서 바꾼 이름이 나오는 장면) 확인, 조작 안내 그림, 번역 검수(shk 시트 7,719줄 중 검수 표시는 52줄)
   - 설치할 때 만드는 파일(게임 파일, 영상): 다른 PC(다른 Windows·CPU)에서도 같은 결과가 나오는지, 걸리는 시간
 
 ## 폴더
@@ -124,7 +128,7 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
 | 폴더 | 내용 |
 |---|---|
 | `tools/` | 변환·빌드·패키지 스크립트 |
-| `installer/` | 설치기 원본(`installer.ps1`, `읽어보기.txt`) |
+| `installer/` | 설치기 원본(`installer.ps1`, `읽어보기.txt`, `라이선스.txt`) |
 | `text/` | 수작업 덮어쓰기(`override.tsv`), OpenCross exe 문자열표(게임 메뉴 `oc_exe_strings.tsv`, 설정 창 `oc_ui_*.tsv`), 오프닝·엔딩 영상의 글(`movie_kr.tsv`: 원문 대신 원문의 해시 `jh`), RADICAL DREAMERS 빌드 때 고치는 곳(`rd_fix.json`) |
 | `hospi0/` | 하위 모듈: [hospi0/chronocross-kr-patch](https://github.com/hospi0/chronocross-kr-patch)의 커밋 `3653125`(v0.91). 번역 표는 `my files/tsv/` |
 | `text/rd/` | RADICAL DREAMERS 번역 시트(shk-game-kr-translation, CC BY-NC-SA 4.0, `text/rd/README.md`) |
@@ -230,13 +234,15 @@ powershell -ExecutionPolicy Bypass -File tools\rd_kr.ps1
   - 개발용: `build\tools\rd_kr.exe unpack <dat> <폴더>`(모두 풀고 글꼴 복호화), `coltest <dat> <JP|EN|...> <고칠 줄.tsv> <새 dat>`(한 칸만 바꿔 보기).
 - shk 시트가 새로 나오면 `text/rd/` 에 덮어쓰고 다시 빌드합니다. 시트 자체는 고치지 않습니다(`text/rd/README.md`).
 
-설치 파일은 다음으로 만듭니다.
+설치 파일은 다음으로 만들고, 폴더째 ZIP으로 묶어 [릴리스](https://github.com/kein6587/chronocross-rde-kr/releases)에 올립니다.
 
 ```powershell
 python -I tools\make_package.py 0.1.6
+python -I -c "import shutil; shutil.make_archive(r'build\release\0.1.6\ChronoCrossKorean-0.1.6', 'zip', 'dist', 'ChronoCrossKorean')"
 ```
 
-- `make_package.py` 는 `tools\make_package.ps1` 을 돌립니다(Python이 없으면 `powershell -ExecutionPolicy Bypass -File tools\make_package.ps1 -Version 0.1.6`). 결과는 `dist\ChronoCrossKorean\`(`설치.bat`, `제거.bat`, `읽어보기.txt`, `payload\`, 약 14 MB)입니다. 50 MB가 넘는 파일은 조각으로 나눠 담습니다.
+- `make_package.py` 는 `tools\make_package.ps1` 을 돌립니다(Python이 없으면 `powershell -ExecutionPolicy Bypass -File tools\make_package.ps1 -Version 0.1.6`). 결과는 `dist\ChronoCrossKorean\`(`설치.bat`, `제거.bat`, `읽어보기.txt`, `라이선스.txt`, `payload\`, 약 14 MB)입니다. `라이선스.txt` 는 패키지에 든 것(코드, 번역, OpenCross 문자열, 글꼴에서 만든 글리프)의 저작권 고지와 라이선스 전문(MIT, OFL 1.1, GPL-3.0)입니다. 50 MB가 넘는 파일은 조각으로 나눠 담습니다.
+- 릴리스 ZIP(`build\release\<버전>\ChronoCrossKorean-<버전>.zip`)은 `ChronoCrossKorean` 폴더째 묶습니다. Python의 `zipfile` 은 경로를 `/` 로 나누고 한글 파일 이름에 UTF-8 표시를 붙입니다. 릴리스는 main의 태그 `v<버전>` 으로 만들어 이 ZIP을 올리고, 릴리스 노트에 그 SHA-256을 적습니다.
 - 패키지에는 게임 파일이 없습니다. 설치기가 그 PC의 원본으로 만듭니다.
 
   | 설치기가 만드는 것 | 빌드 결과 | 원본 |
@@ -275,7 +281,7 @@ powershell -ExecutionPolicy Bypass -File tests\run_route.ps1 newgame
   - `battle`: 전투 명령
   - `movie`: 오프닝 자막
   - `ending`: 엔딩 영상 자막(디스크 2의 `b28end`, `final`)
-  - `scroll`: 아르니 촌장 집 족자(`alu_a05i`, 세르쥬를 족자 옆으로 옮겨 찍습니다)
+  - `scroll`: 아르니 촌장 집 족자(`alu_a05i`, 세르주를 족자 옆으로 옮겨 찍습니다)
   - `settings`: OpenCross 설정 창(Esc)의 탭 7개. 패치 전 시험용 exe는 `-TestExe <exe>` 로 돌립니다(게임 폴더의 데이터와 모드를 씀)
   - `explore`: 방의 개체 목록
   - `battleend`: 전투 후 화면(회복 질문, 획득 줄)
@@ -331,7 +337,7 @@ python -I tools\text_check.py --rd
 ## 크레딧
 
 - **한국어 번역:** [hospi0 / chronocross-kr-patch](https://github.com/hospi0/chronocross-kr-patch)(PS1 일본판 한글 패치). 이 저장소의 번역문은 PC 전용 UI와 엔딩 영상의 글을 빼면 모두 그 작업에서 왔습니다(족자의 글도 그 대사의 번역). 번역 표는 이 저장소에 넣지 않고 하위 모듈 `hospi0/`(커밋 `3653125`, v0.91)로 가리킵니다.
-- **RADICAL DREAMERS 한국어 번역:** [shk-game-kr-translation / chronocross-kr](https://github.com/shk-game-kr-translation/chronocross-kr) v0.1.6의 번역 시트(`text/rd/`, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)). 글꼴 암호를 푸는 방법(`tools/rdcrypt.py`)과 한글 글꼴 크기 값도 그 저장소(도구는 MIT)를 따랐습니다. 이 패치가 빌드할 때 바꾸는 것은 `[NAME]` → 세르쥬, 첫 화면 줄의 가운데 정렬 빈칸, 화면 모양이 어긋나는 9곳(`text/rd_fix.json`)뿐입니다.
+- **RADICAL DREAMERS 한국어 번역:** [shk-game-kr-translation / chronocross-kr](https://github.com/shk-game-kr-translation/chronocross-kr) v0.1.6의 번역 시트(`text/rd/`, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)). 글꼴 암호를 푸는 방법(`tools/rdcrypt.py`)과 한글 글꼴 크기 값도 그 저장소(도구는 MIT)를 따랐습니다. 이 패치가 빌드할 때 바꾸는 것은 `[NAME]` → 세르주, 첫 화면 줄의 가운데 정렬 빈칸, `text/rd_fix.json` 의 25곳(화면 모양이 어긋나는 9곳, 본편과 다르게 옮긴 이름 16곳)뿐입니다.
 - **OpenCross:** [sp-hy / OpenCross](https://github.com/sp-hy/OpenCross)(GPL-3.0). 이 저장소는 OpenCross 코드와 실행 파일을 포함하지 않습니다. 설치기가 사용자 PC의 `opencross.exe` 를 직접 고칩니다.
 - **글꼴:**
   - [나눔스퀘어라운드](https://hangeul.naver.com/fonts/search?f=nanum#)(네이버)

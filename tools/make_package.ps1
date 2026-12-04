@@ -1,5 +1,6 @@
 ﻿# Installer package for players -> dist\ChronoCrossKorean\ (tools\make_package.py runs this).
-#   설치.bat / 제거.bat, installer.ps1 (with a BOM), 읽어보기.txt, payload\:
+#   설치.bat / 제거.bat, installer.ps1 (with a BOM), 읽어보기.txt, 라이선스.txt (the notices and license texts of what the
+#   package carries), payload\:
 #     <archive>.krp   lang.dat, font.dat, radicaldreamers.dat, hd.dat, ui.dat: patches (tools\kr_patch.cs) that the installer
 #                     applies on the player's PC to the player's own game files. The package carries none of the game's
 #                     files: a patch holds the bytes that are new (the Korean text, the Hangul glyphs, the Korean
@@ -274,7 +275,9 @@ Copy-Item -LiteralPath (Get-Source 'build\opencross\opencross_patch.json' 'openc
 
 $src = Join-Path $root 'installer'
 Write-Text (Join-Path $out 'installer.ps1') ([IO.File]::ReadAllText((Join-Path $src 'installer.ps1'), $Utf8)) $true
-Write-Text (Join-Path $out '읽어보기.txt') ([IO.File]::ReadAllText((Join-Path $src '읽어보기.txt'), $Utf8).Replace('{VERSION}', $Version)) $true
+foreach ($name in @('읽어보기.txt', '라이선스.txt')) {
+    Write-Text (Join-Path $out $name) ([IO.File]::ReadAllText((Join-Path $src $name), $Utf8).Replace('{VERSION}', $Version)) $true
+}
 foreach ($pair in @(@('설치.bat', 'install'), @('제거.bat', 'uninstall'))) {
     [IO.File]::WriteAllText((Join-Path $out $pair[0]), "@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0installer.ps1`" $($pair[1]) %*`r`necho.`r`npause`r`n", [Text.Encoding]::ASCII)
 }

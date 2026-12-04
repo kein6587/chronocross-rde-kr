@@ -646,7 +646,7 @@ function Install-Patch {
     Say ''
     Say '설치가 끝났습니다.' 'Cyan'
     Say '  - 공식 런처: 언어(Text)가 日本語 로 되어 있으면 한국어로 나옵니다.'
-    if ($rd) { Say '  - RADICAL DREAMERS: 런처의 RADICAL DREAMERS 버튼. 크로노 크로스처럼 런처 언어가 日本語 일 때 한국어로 나옵니다 (주인공 이름은 세르쥬로 고정).' }
+    if ($rd) { Say '  - RADICAL DREAMERS: 런처의 RADICAL DREAMERS 버튼. 크로노 크로스처럼 런처 언어가 日本語 일 때 한국어로 나옵니다 (주인공 이름은 세르주로 고정).' }
     if (Test-Path -LiteralPath $exe) {
         if (Test-Path -LiteralPath (Join-Path $game 'XINPUT9_1_0.dll')) { Say '  - OpenCross: Steam에서 플레이 > 런처 맨 위의 OPENCROSS 버튼 (Enter)' }
         else {
