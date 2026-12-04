@@ -17,6 +17,9 @@
 #     번역 표를 읽는 모드로 돌면서 일본어 칸의 글·메뉴 문구·부제 그림을 쓰게 고칩니다(RD의 원래 일본어 모드는
 #     translate.txt 를 읽지 않고 롬의 글을 그대로 그립니다). 다른 언어는 원래대로입니다.
 #     0.1.3~0.1.4가 config.ini 에 쓰던 RDLangKR 줄은 지웁니다.
+#   - CHRONOCROSS.exe (공식 실행 파일, payload\cc_exe_patch.json: tools\cc_exe_patch.py 가 만든 것): 이름 입력 화면의
+#     가나 두 쪽을 한글 161자(OpenCross 이름 입력표와 같은 글자)로, 그 화면의 말(안내·쪽 이름·버튼)을 한국어로.
+#     이 패치가 아는 원본일 때만 고치고, 아니면 건너뜁니다 (이름 입력 화면만 가나로 남음).
 #   - 오프닝·엔딩 영상(OpenCross 전용): 패치에는 영상 파일이 없습니다. 설치할 때 게임의 data\movie.dat 으로 이 PC에서
 #     mods\ChronoCrossKorean\<이름>_jp.mp4 를 만듭니다 (payload\movie: 만드는 프로그램의 소스 movie_kr.cs, 설정
 #     movie_kr.json, 한국어 줄을 그려 둔 <이름>.layers. tools\movie_kr.ps1 이 만듭니다). 만들 수 없으면 건너뛰고,
@@ -287,10 +290,11 @@ function Set-ConfigKey([string]$path, [string]$key, $value) {
     return $true
 }
 
-# ---------------------------------------------------------------- RADICALDREAMERS.exe: rd_exe_patch.json 의 바이트 고침
+# ---------------------------------------------------------------- RADICALDREAMERS.exe, CHRONOCROSS.exe: rd_exe_patch.json,
+# cc_exe_patch.json 의 바이트 고침 (고칠 자리마다 원래 바이트를 확인)
 function Get-HexBytes([string]$h) { return [byte[]]@(for ($k = 0; $k -lt $h.Length; $k += 2) { [Convert]::ToByte($h.Substring($k, 2), 16) }) }
 
-function Patch-RdExe([byte[]]$b, $spec) {
+function Patch-Exe([byte[]]$b, $spec) {
     foreach ($e in $spec.edits) {
         $at = [Convert]::ToInt32([string]$e[0], 16)
         $old = Get-HexBytes ([string]$e[1]); $new = Get-HexBytes ([string]$e[2])
@@ -537,7 +541,7 @@ function Install-Patch {
             else {
                 $bytes = [IO.File]::ReadAllBytes($exeBase)
                 $tmp = "$exePath.tmp"
-                if (-not (Patch-RdExe $bytes $RdSpec)) { Fail 'RADICALDREAMERS.exe 를 고치지 못했습니다 (예상한 문자열이 없음)' }
+                if (-not (Patch-Exe $bytes $RdSpec)) { Fail 'RADICALDREAMERS.exe 를 고치지 못했습니다 (예상한 문자열이 없음)' }
                 [IO.File]::WriteAllBytes($tmp, $bytes)
                 if ((Sha $tmp) -ne $RdSpec.patched_sha256) { Remove-Item -LiteralPath $tmp -Force; Fail 'RADICALDREAMERS.exe 고친 결과가 예상과 다릅니다' }
                 if ($exeBase -eq $exePath) { Copy-Item -LiteralPath $exePath -Destination $exeKeep -Force }
@@ -549,6 +553,34 @@ function Install-Patch {
         } else {
             Say '  RADICAL DREAMERS : 이 패치가 아는 원본 파일이 아니라 건너뜀 (게임 업데이트?)' 'Yellow'
         }
+    }
+
+    # 1c) 공식 실행 파일 CHRONOCROSS.exe 의 이름 입력 화면: 이 패치가 아는 원본(또는 이 패치가 고친 것)일 때만. 아니면
+    #     건너뜁니다 (이름 입력 화면만 가나로 남고, 나머지 한국어는 그대로)
+    $cc = $false
+    $ccPath = Join-Path $game 'CHRONOCROSS.exe'; $ccKeep = Join-Path $bak 'CHRONOCROSS.exe'
+    if ($CcSpec -and (Test-Path -LiteralPath $ccPath)) {
+        $ccCur = Sha $ccPath
+        # 원본, 또는 예전 판이 고친 것(보관한 원본에서 다시 고침)
+        $ccBase = $null
+        if ($ccCur -eq $CcSpec.original_sha256) { $ccBase = $ccPath }
+        elseif ($ccCur -ne $CcSpec.patched_sha256 -and $state.ContainsKey('cc_exe_patched') -and $ccCur -eq $state['cc_exe_patched'] -and
+                (Test-Path -LiteralPath $ccKeep) -and (Sha $ccKeep) -eq $CcSpec.original_sha256) { $ccBase = $ccKeep }
+        if ($ccCur -eq $CcSpec.patched_sha256) { Say '  CHRONOCROSS.exe : 이미 한글 이름 입력'; $cc = $true }
+        elseif ($ccBase) {
+            $bytes = [IO.File]::ReadAllBytes($ccBase)
+            $tmp = "$ccPath.tmp"
+            if (-not (Patch-Exe $bytes $CcSpec)) { Fail 'CHRONOCROSS.exe 를 고치지 못했습니다 (예상한 바이트가 없음)' }
+            [IO.File]::WriteAllBytes($tmp, $bytes)
+            if ((Sha $tmp) -ne $CcSpec.patched_sha256) { Remove-Item -LiteralPath $tmp -Force; Fail 'CHRONOCROSS.exe 고친 결과가 예상과 다릅니다' }
+            if ($ccBase -eq $ccPath) { Copy-Item -LiteralPath $ccPath -Destination $ccKeep -Force }
+            Move-Item -LiteralPath $tmp -Destination $ccPath -Force
+            Say "  CHRONOCROSS.exe : 이름 입력 화면 한글 (원본은 $BackupName)" 'Green'
+            $cc = $true
+        } else {
+            Say '  CHRONOCROSS.exe : 이 패치가 아는 버전이 아니라 건너뜀 (게임 업데이트? 이름 입력 화면만 가나로 남습니다)' 'Yellow'
+        }
+        if ($cc) { $state['cc_exe_patched'] = $CcSpec.patched_sha256 }
     }
 
     # 2) 공식 런처 언어 = 일본어 슬롯
@@ -646,7 +678,8 @@ function Install-Patch {
     Say ''
     Say '설치가 끝났습니다.' 'Cyan'
     Say '  - 공식 런처: 언어(Text)가 日本語 로 되어 있으면 한국어로 나옵니다.'
-    if ($rd) { Say '  - RADICAL DREAMERS: 런처의 RADICAL DREAMERS 버튼. 크로노 크로스처럼 런처 언어가 日本語 일 때 한국어로 나옵니다 (주인공 이름은 세르주로 고정).' }
+    if ($cc) { Say '  - 이름 입력(CHRONO CROSS 버튼): 가～사 / 아～하 두 쪽에서 한글 161자를 고릅니다 (OpenCross와 같은 글자).' }
+    if ($rd) { Say '  - RADICAL DREAMERS: 런처의 RADICAL DREAMERS 버튼. 크로노 크로스처럼 런처 언어가 日本語 일 때 한국어로 나옵니다 (이름은 자음·모음으로 한글 입력).' }
     if (Test-Path -LiteralPath $exe) {
         if (Test-Path -LiteralPath (Join-Path $game 'XINPUT9_1_0.dll')) { Say '  - OpenCross: Steam에서 플레이 > 런처 맨 위의 OPENCROSS 버튼 (Enter)' }
         else {
@@ -703,6 +736,16 @@ function Uninstall-Patch {
             } else { $left++; Say "  RADICALDREAMERS.exe : 백업이 없습니다. Steam에서 '게임 파일 무결성 확인'으로 되돌려 주세요." 'Yellow' }
         }
     }
+    # 공식 실행 파일 CHRONOCROSS.exe (이름 입력 화면). 그 사이 업데이트된 exe는 그대로 둡니다
+    $ccPath = Join-Path $game 'CHRONOCROSS.exe'; $ccKeep = Join-Path $bak 'CHRONOCROSS.exe'
+    if ($CcSpec -and (Test-Path -LiteralPath $ccPath)) {
+        $cur = Sha $ccPath
+        if ($cur -eq $CcSpec.patched_sha256 -or ($state.ContainsKey('cc_exe_patched') -and $cur -eq $state['cc_exe_patched'])) {
+            if ((Test-Path -LiteralPath $ccKeep) -and (Sha $ccKeep) -eq $CcSpec.original_sha256) {
+                Copy-Item -LiteralPath $ccKeep -Destination $ccPath -Force; Say '  CHRONOCROSS.exe 원본으로 되돌림' 'Green'
+            } else { $left++; Say "  CHRONOCROSS.exe : 백업이 없습니다. Steam에서 '게임 파일 무결성 확인'으로 되돌려 주세요." 'Yellow' }
+        }
+    }
     if ($RdSpec) {
         foreach ($cfg in Get-LauncherConfigs) {
             foreach ($k in @($RdSpec.legacy_config_keys)) {
@@ -737,6 +780,8 @@ $Manifest = Get-Content -LiteralPath (Join-Path $payload 'manifest.json') -Raw -
 $Spec = Get-Content -LiteralPath (Join-Path $payload 'opencross_patch.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $RdSpec = $null
 if (Test-Path -LiteralPath (Join-Path $payload 'rd_exe_patch.json')) { $RdSpec = Get-Content -LiteralPath (Join-Path $payload 'rd_exe_patch.json') -Raw -Encoding UTF8 | ConvertFrom-Json }
+$CcSpec = $null
+if (Test-Path -LiteralPath (Join-Path $payload 'cc_exe_patch.json')) { $CcSpec = Get-Content -LiteralPath (Join-Path $payload 'cc_exe_patch.json') -Raw -Encoding UTF8 | ConvertFrom-Json }
 if ($Mode -eq 'install' -and -not $Manifest.patches) { Fail "이 설치기와 맞지 않는 payload 입니다 (manifest.json 에 patches 가 없음). 압축을 새로 풀어 주세요." }
 try {
     if ($Mode -eq 'install') { Install-Patch } else { Uninstall-Patch }

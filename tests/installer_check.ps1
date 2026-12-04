@@ -3,9 +3,9 @@
 #       [-From <earlier package folder>] [-Movies [-GameDir <game folder>]] [-Keep]
 #
 # The made-up game folder (%TEMP%\ChronoCrossKorean_installer_check\game) gets the game's original lang.dat, font.dat,
-# radicaldreamers.dat and RADICALDREAMERS.exe from backup\, a second copy of that exe standing for opencross.exe (so the
-# installer goes through its OpenCross steps: the mod folder, opencross.ini, the movies), and a launcher config.ini of
-# its own. For a package that makes the mod's hd.dat and ui.dat from the game's, its data\hd.dat and data\ui.dat hold the
+# radicaldreamers.dat, RADICALDREAMERS.exe and CHRONOCROSS.exe from backup\, a second copy of the RD exe standing for
+# opencross.exe (so the installer goes through its OpenCross steps: the mod folder, opencross.ini, the movies), and a
+# launcher config.ini of its own. For a package that makes the mod's hd.dat and ui.dat from the game's, its data\hd.dat and data\ui.dat hold the
 # members of the game's archive that the patch reads (from the game: -GameDir, or found through Steam; without the game
 # it has neither and the installer is expected to leave them out of the mod). The installer that runs is a copy with one
 # line changed: where it asks Windows for the Documents folder it gets the made-up one, so the player's own launcher
@@ -15,6 +15,10 @@
 #   install -NoMovie   every data file is the package's (a package that carries patches: made from the original, the
 #                      same as when the package was built, and noted in state.json), the originals are kept, the mod
 #                      folder is complete, config.ini and opencross.ini are set; a second install rewrites nothing
+#   CHRONOCROSS.exe    (a package with cc_exe_patch.json) patched as the spec says, the original kept, noted in
+#                      state.json (a package without one: as it was); one an earlier version patched (state.json) is
+#                      patched again from the kept original; one the package does not know (a game update) is left as
+#                      it is and nothing else is written
 #   the game's hd.dat, ui.dat  one the patch does not know: that archive of the mod is left out (the other is not), the
 #                      log says why; made again with the right one
 #   the movie step     without the game's bink2w32.dll and movie.dat, with a movie.dat that is a ZIP of other files and
@@ -176,8 +180,20 @@ function New-MiniDat([string]$dest, [string]$krp, [string]$real, [switch]$Spoil)
     } finally { $z.Dispose(); $src.Dispose() }
 }
 
+# CHRONOCROSS.exe: the package's name entry patch (cc_exe_patch.json), or as it was for a package without one
+function Test-CcExe($cc, [string]$label) {
+    if (-not $orig['CHRONOCROSS.exe']) { return }
+    $cur = Sha (Join-Path $game 'CHRONOCROSS.exe')
+    if (-not $cc) { Check "$label CHRONOCROSS.exe is as it was (the package does not patch it)" ($cur -eq $orig['CHRONOCROSS.exe']); return }
+    $keep = Join-Path $bak 'CHRONOCROSS.exe'
+    Check "$label CHRONOCROSS.exe is the exe the package describes (Hangul name entry)" ($cur -eq $cc.patched_sha256)
+    Check "$label the original CHRONOCROSS.exe is kept" ((Test-Path -LiteralPath $keep) -and (Sha $keep) -eq $orig['CHRONOCROSS.exe'])
+    Check "$label state.json notes the patched CHRONOCROSS.exe" ((Read-Json (Join-Path $bak 'state.json')).cc_exe_patched -eq $cc.patched_sha256)
+}
+
 # the files a package's installer leaves in the game folder
-function Test-Installed($man, $rd, [string]$label) {
+function Test-Installed($man, $rd, [string]$label, $cc) {
+    Test-CcExe $cc $label
     if ($man.patches) { Test-MadeInstall $man $rd $label; return }
     foreach ($n in 'lang.dat', 'font.dat', 'radicaldreamers.dat') {
         Check "$label data\$n is the package's" ((Sha (Join-Path $game "data\$n")) -eq $man.files.$n.sha256)
@@ -264,12 +280,22 @@ foreach ($n in 'lang.dat', 'font.dat', 'radicaldreamers.dat', 'RADICALDREAMERS.e
     $known = if ($n -eq 'RADICALDREAMERS.exe') { @($rd.original_sha256) } else { @($man.game_originals.$n) }
     if ($known -notcontains $orig[$n]) { throw "backup\$n is not the original the package was made for" }
 }
+# the official exe: needed for a package that patches it (cc_exe_patch.json); for an older package, when it is there
+$cc = $null
+if (Test-Path -LiteralPath (Join-Path $Package 'payload\cc_exe_patch.json')) { $cc = Read-Json (Join-Path $Package 'payload\cc_exe_patch.json') }
+$ccOrig = Join-Path $root 'backup\CHRONOCROSS.exe'
+$orig['CHRONOCROSS.exe'] = $null
+if (Test-Path -LiteralPath $ccOrig) {
+    $orig['CHRONOCROSS.exe'] = Sha $ccOrig
+    if ($cc -and $cc.original_sha256 -ne $orig['CHRONOCROSS.exe']) { throw 'backup\CHRONOCROSS.exe is not the original the package was made for' }
+} elseif ($cc) { throw 'backup\CHRONOCROSS.exe is missing: the game''s original exe is needed (tools\setup.py)' }
 if (Get-Process -Name CHRONOCROSS, CHRONOCROSS_LAUNCHER, RADICALDREAMERS, opencross -ErrorAction SilentlyContinue) { throw 'close the game first: the installer does not run while it is open' }
 if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force }
 New-Item -ItemType Directory -Force -Path (Join-Path $game 'data') | Out-Null
 foreach ($n in 'lang.dat', 'font.dat', 'radicaldreamers.dat') { Copy-Item -LiteralPath (Join-Path $root "backup\$n") -Destination (Join-Path $game "data\$n") }
 Copy-Item -LiteralPath (Join-Path $root 'backup\RADICALDREAMERS.exe') -Destination (Join-Path $game 'RADICALDREAMERS.exe')
 Copy-Item -LiteralPath (Join-Path $root 'backup\RADICALDREAMERS.exe') -Destination (Join-Path $game 'opencross.exe')
+if ($orig['CHRONOCROSS.exe']) { Copy-Item -LiteralPath $ccOrig -Destination (Join-Path $game 'CHRONOCROSS.exe') }
 [IO.File]::WriteAllText((Join-Path $game 'opencross.ini'), "[Game]`r`nLanguage=en`r`n", $Ascii)
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $config) | Out-Null
 $config0 = "Language=1`r`nVoice=5`r`nRDLangKR=0`r`nWindowMode=0`r`n"
@@ -298,10 +324,12 @@ $keptMovies = @{}
 if ($From) {
     $manOld = Read-Json (Join-Path $From 'payload\manifest.json')
     $rdOld = Read-Json (Join-Path $From 'payload\rd_exe_patch.json')
+    $ccOld = $null
+    if (Test-Path -LiteralPath (Join-Path $From 'payload\cc_exe_patch.json')) { $ccOld = Read-Json (Join-Path $From 'payload\cc_exe_patch.json') }
     Section "install the earlier package ($($manOld.version))"
     $old = New-Installer $From 'old'
     Check 'the installer ends with 0' ((Invoke-Installer $old 'install') -eq 0)
-    Test-Installed $manOld $rdOld "[$($manOld.version)]"
+    Test-Installed $manOld $rdOld "[$($manOld.version)]" $ccOld
     foreach ($f in Get-Mp4) { $keptMovies[$f.Name] = Sha $f.FullName }
     Write-Host "  movies of the earlier package in the mod folder: $($keptMovies.Count)"
 }
@@ -309,7 +337,7 @@ if ($From) {
 # ---------------------------------------------------------------- install, and install again
 Section "install -NoMovie ($($man.version))$(if ($From) { ' over it' })"
 Check 'the installer ends with 0' ((Invoke-Installer $new 'install' @('-NoMovie')) -eq 0)
-Test-Installed $man $rd "[$($man.version)]"
+Test-Installed $man $rd "[$($man.version)]" $cc
 Check 'config.ini: no RDLangKR line (0.1.3 - 0.1.4 used it)' (-not ([IO.File]::ReadAllText($config) -match '(?m)^RDLangKR='))
 if ($From) {
     $same = $true
@@ -321,14 +349,48 @@ if ($From) {
 }
 
 Section 'install again'
-$watch = @('data\lang.dat', 'data\font.dat', 'data\radicaldreamers.dat', 'RADICALDREAMERS.exe', 'opencross.exe') | ForEach-Object { Join-Path $game $_ }
+$watch = @('data\lang.dat', 'data\font.dat', 'data\radicaldreamers.dat', 'RADICALDREAMERS.exe', 'CHRONOCROSS.exe', 'opencross.exe') | ForEach-Object { Join-Path $game $_ }
 $watch += @(Get-ChildItem -LiteralPath $mod -File | ForEach-Object { $_.FullName })
+$watch += @(Get-ChildItem -LiteralPath $bak -Recurse -File | Where-Object { $_.Name -ne 'state.json' } | ForEach-Object { $_.FullName })
 $before = @{}; foreach ($p in $watch) { $before[$p] = Stamp $p }
 Check 'the installer ends with 0' ((Invoke-Installer $new 'install' @('-NoMovie')) -eq 0)
 $touched = @($watch | Where-Object { (Stamp $_) -ne $before[$_] } | ForEach-Object { $_.Substring($game.Length + 1) })
-Check "no file is written a second time$(if ($touched) { ': ' + ($touched -join ', ') })" ($touched.Count -eq 0)
-Test-Installed $man $rd '[again]'
+Check "no file is written a second time (the kept originals included)$(if ($touched) { ': ' + ($touched -join ', ') })" ($touched.Count -eq 0)
+Test-Installed $man $rd '[again]' $cc
 Test-NoLeftovers '[again]'
+
+# ---------------------------------------------------------------- CHRONOCROSS.exe: an earlier version's patch, a game update
+if ($cc) {
+    $ccPath = Join-Path $game 'CHRONOCROSS.exe'; $ccKeep = Join-Path $bak 'CHRONOCROSS.exe'; $statePath = Join-Path $bak 'state.json'
+    Section 'a CHRONOCROSS.exe an earlier version patched (noted in state.json): patched again from the kept original'
+    # the original with the spec's first edit only, standing for what an earlier version made
+    $b = [IO.File]::ReadAllBytes($ccOrig)
+    $e = $cc.edits[0]; $at = [Convert]::ToInt32([string]$e[0], 16); $hex = [string]$e[2]
+    for ($k = 0; $k -lt $hex.Length; $k += 2) { $b[$at + $k / 2] = [Convert]::ToByte($hex.Substring($k, 2), 16) }
+    [IO.File]::WriteAllBytes($ccPath, $b)
+    $st = Read-Json $statePath
+    $st.cc_exe_patched = Sha $ccPath
+    [IO.File]::WriteAllText($statePath, ($st | ConvertTo-Json -Depth 4), (New-Object Text.UTF8Encoding($false)))
+    Check 'the installer ends with 0' ((Invoke-Installer $new 'install' @('-NoMovie')) -eq 0)
+    Test-CcExe $cc '[earlier exe]'
+
+    Section 'a CHRONOCROSS.exe the package does not know (a game update): left as it is, nothing written'
+    [IO.File]::WriteAllBytes($ccPath, $Ascii.GetBytes('an updated CHRONOCROSS.exe'))
+    $upd = Sha $ccPath
+    $watch = @('data\lang.dat', 'data\font.dat', 'data\radicaldreamers.dat', 'RADICALDREAMERS.exe', 'CHRONOCROSS.exe', 'opencross.exe') | ForEach-Object { Join-Path $game $_ }
+    $watch += @(Get-ChildItem -LiteralPath $bak -Recurse -File | Where-Object { $_.Name -ne 'state.json' } | ForEach-Object { $_.FullName })
+    $before = @{}; foreach ($p in $watch) { $before[$p] = Stamp $p }
+    Check 'the installer ends with 0' ((Invoke-Installer $new 'install' @('-NoMovie')) -eq 0)
+    Check 'CHRONOCROSS.exe is left as it is' ((Sha $ccPath) -eq $upd)
+    $touched = @($watch | Where-Object { (Stamp $_) -ne $before[$_] } | ForEach-Object { $_.Substring($game.Length + 1) })
+    Check "no file is written (the kept original included)$(if ($touched) { ': ' + ($touched -join ', ') })" ($touched.Count -eq 0)
+    Check 'the kept CHRONOCROSS.exe is still the original' ((Sha $ccKeep) -eq $orig['CHRONOCROSS.exe'])
+
+    Section 'the original CHRONOCROSS.exe again (Steam: verify the game files): patched'
+    Copy-Item -LiteralPath $ccOrig -Destination $ccPath -Force
+    Check 'the installer ends with 0' ((Invoke-Installer $new 'install' @('-NoMovie')) -eq 0)
+    Test-Installed $man $rd '[exe]' $cc
+}
 
 # ---------------------------------------------------------------- the game's hd.dat / ui.dat is not the one the patch knows
 foreach ($n in $modKnown) {
@@ -352,7 +414,7 @@ foreach ($n in $modKnown) {
     Section "the game's data\$n as the patch knows it again"
     New-MiniDat $datGame $modKrp[$n] (Join-Path $real "data\$n")
     Check 'the installer ends with 0' ((Invoke-Installer $new 'install' @('-NoMovie')) -eq 0)
-    Test-Installed $man $rd "[$n]"
+    Test-Installed $man $rd "[$n]" $cc
 }
 
 # ---------------------------------------------------------------- the movie step when the movies cannot be made
@@ -361,7 +423,7 @@ Section 'the movie step: no bink2w32.dll and no data\movie.dat in the game folde
 Check 'the installer ends with 0' ((Invoke-Installer $new 'install') -eq 0)
 Check 'no movie' ((Get-Mp4).Count -eq 0)
 Test-NoLeftovers ''
-Test-Installed $man $rd '[still]'
+Test-Installed $man $rd '[still]' $cc
 
 [IO.File]::WriteAllBytes((Join-Path $game 'bink2w32.dll'), [byte[]](1, 2, 3, 4))
 foreach ($case in @(@('a ZIP of other files', 'zip'), @('not a ZIP', 'raw'))) {
@@ -405,7 +467,7 @@ if ($Movies) {
         if (Test-Path -LiteralPath $ref) { Write-Host ("  {0}: {1:F1} MB, {2} build\movie_install\{0}" -f $n, ((Get-Item -LiteralPath $p).Length / 1e6), $(if ((Get-MovieSha $ref) -eq $made[$n]) { 'the same pictures and sound as' } else { 'NOT the pictures and sound of' })) }
     }
     Check 'state.json lists each movie with the key of the files it was made from and its hash' $ok
-    Test-Installed $man $rd '[movies]'
+    Test-Installed $man $rd '[movies]' $cc
 
     Section 'install again: the movies are kept'
     $before = @{}; foreach ($n in $names) { $before[$n] = Stamp (Join-Path $mod $n) }
@@ -428,6 +490,7 @@ Section 'uninstall'
 Check 'the installer ends with 0' ((Invoke-Installer $new 'uninstall') -eq 0)
 foreach ($n in 'lang.dat', 'font.dat', 'radicaldreamers.dat') { Check "data\$n is the original" ((Sha (Join-Path $game "data\$n")) -eq $orig[$n]) }
 Check 'RADICALDREAMERS.exe is the original' ((Sha (Join-Path $game 'RADICALDREAMERS.exe')) -eq $orig['RADICALDREAMERS.exe'])
+if ($orig['CHRONOCROSS.exe']) { Check 'CHRONOCROSS.exe is the original' ((Sha (Join-Path $game 'CHRONOCROSS.exe')) -eq $orig['CHRONOCROSS.exe']) }
 Check 'the file standing for opencross.exe is as it was' ((Sha (Join-Path $game 'opencross.exe')) -eq $standIn)
 Check 'the mod folder is gone' (-not (Test-Path -LiteralPath $mod))
 Check 'the backup folder is gone' (-not (Test-Path -LiteralPath $bak))
@@ -441,7 +504,7 @@ Test-NoLeftovers ''
 Section 'install over a data\lang.dat that is neither the original nor the patch''s (no backup): the installer stops'
 $langPath = Join-Path $game 'data\lang.dat'
 [IO.File]::WriteAllBytes($langPath, $Ascii.GetBytes('not the game''s lang.dat'))
-$watch = @('data\lang.dat', 'data\font.dat', 'data\radicaldreamers.dat', 'RADICALDREAMERS.exe', 'opencross.exe', 'opencross.ini') | ForEach-Object { Join-Path $game $_ }
+$watch = @('data\lang.dat', 'data\font.dat', 'data\radicaldreamers.dat', 'RADICALDREAMERS.exe', 'CHRONOCROSS.exe', 'opencross.exe', 'opencross.ini') | ForEach-Object { Join-Path $game $_ }
 $before = @{}; foreach ($p in $watch) { $before[$p] = Stamp $p }
 Check 'the installer ends with 1' ((Invoke-Installer $new 'install' @('-NoMovie')) -eq 1)
 Check 'no file is written' (@($watch | Where-Object { (Stamp $_) -ne $before[$_] }).Count -eq 0)

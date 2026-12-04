@@ -8,6 +8,7 @@ data/ui.dat, and the build's archives.
 
 Build everything first (README: 빌드), then:
   python -I tools/oc_exe_patch.py
+  python -I tools/cc_exe_patch.py
   python -I tools/make_package.py <version> [--reuse <earlier package folder>] [--game-dir <game folder>]
 """
 import os, subprocess, sys

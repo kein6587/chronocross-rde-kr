@@ -2,10 +2,12 @@
 """Inputs of the build that come from the game (they are never committed: Square Enix data).
 
   backup/lang.dat, backup/font.dat   copies of the game's original data files (cc_pack.py, cc_font.py, make_package.py)
+  backup/CHRONOCROSS.exe             the official exe (cc_exe_patch.py, tests/cc_name_check.py)
   orig/lang/                         backup/lang.dat unpacked (cc_text.py, cc_tables.py read it)
 
 Run it on the ORIGINAL game files: before the first install.ps1, or after Steam's "Verify integrity of game files".
-A file that already holds this patch (build/installed.json) is refused.
+A file that already holds this patch (build/installed.json; the exe: its name entry prompt is not the Japanese one) is
+refused.
 
   python -I tools/setup.py [game folder]
 """
@@ -44,6 +46,17 @@ def main():
             raise SystemExit('%s in the game is this patch, not the original: verify the game files in Steam first' % name)
         shutil.copy2(src, dst)
         print('copied backup/%s (%d bytes)' % (name, os.path.getsize(dst)))
+    dst = os.path.join(ROOT, 'backup', 'CHRONOCROSS.exe')
+    if os.path.exists(dst):
+        print('kept   backup/CHRONOCROSS.exe')
+    else:
+        src = os.path.join(game, 'CHRONOCROSS.exe')
+        with open(src, 'rb') as f:
+            if '名前を入力して下さい'.encode('utf-8') + b'\0' not in f.read():
+                raise SystemExit('CHRONOCROSS.exe in the game holds this patch (its name entry prompt is not the original):'
+                                 ' verify the game files in Steam first')
+        shutil.copy2(src, dst)
+        print('copied backup/CHRONOCROSS.exe (%d bytes)' % os.path.getsize(dst))
     out = os.path.join(ROOT, 'orig', 'lang')
     z = zipfile.ZipFile(os.path.join(ROOT, 'backup', 'lang.dat'))
     if any('\uac00' <= ch <= '\ud7a3' for ch in z.read('jp.csv').decode('utf-8', 'replace')[:200000]):

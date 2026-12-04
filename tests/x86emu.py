@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""A small 32-bit x86 interpreter for checking hand-made patches of RADICALDREAMERS.exe (tests/rd_name_check.py): loads
-the PE's sections, runs the integer instructions those functions use (ALU, mov/movzx/lea, shifts, imul, div, cmov, jcc,
-call/ret, push/pop), and stops at given addresses. Anything else raises, so an unknown instruction never passes
+"""A small 32-bit x86 interpreter for checking hand-made patches of RADICALDREAMERS.exe (tests/rd_name_check.py) and
+CHRONOCROSS.exe (tests/cc_name_check.py): loads the PE's sections, runs the integer instructions those functions use
+(ALU with adc/sbb, mov/movzx/lea, shifts, imul, div, cmov, jcc, call/ret, push/pop), and stops at given addresses. Anything else raises, so an unknown instruction never passes
 silently. No fs segment: start a function after its SEH prologue and stop before its epilogue."""
 import struct
 
@@ -212,8 +212,6 @@ class CPU:
             raise Fault('0F %02X at %08X' % (op2, a0))
         if op < 0x40 and (op & 7) < 6:
             alu = op >> 3
-            if alu in (2, 3):
-                raise Fault('adc/sbb at %08X' % a0)
             form = op & 7
             if form < 4:
                 o, reg, a = self.modrm(a)
@@ -239,8 +237,6 @@ class CPU:
             return ('jcc', op & 15, (a + 1 + self.s8(a)) & M32), a + 1
         if op in (0x80, 0x81, 0x83):
             o, reg, a = self.modrm(a)
-            if reg in (2, 3):
-                raise Fault('adc/sbb at %08X' % a0)
             if op == 0x80:
                 return ('alui', reg, 1, o, self.mem.read(a, 1)), a + 1
             if op == 0x81:
@@ -351,6 +347,17 @@ class CPU:
                 res = self.f_logic(a & b, n)
             elif alu == 6:
                 res = self.f_logic(a ^ b, n)
+            elif alu in (2, 3):                  # adc / sbb: the carry flag goes in
+                bits, mask, c = 8 * n, (1 << 8 * n) - 1, int(self.CF)
+                if alu == 2:
+                    res = (a + b + c) & mask
+                    self.CF = a + b + c > mask
+                    self.OF = bool(((a ^ res) & (b ^ res)) >> (bits - 1) & 1)
+                else:
+                    res = (a - b - c) & mask
+                    self.CF = a < b + c
+                    self.OF = bool(((a ^ b) & (a ^ res)) >> (bits - 1) & 1)
+                self.f_res(res, n)
             else:
                 raise Fault('alu %d' % alu)
             if alu != 7:

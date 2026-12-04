@@ -6,7 +6,7 @@
 #                     files: a patch holds the bytes that are new (the Korean text, the Hangul glyphs, the Korean
 #                     pixels) and, for the rest, where to copy it from in the original.
 #     kr_patch.cs     tools\kr_patch.cs (the installer compiles it with the .NET Framework's csc.exe)
-#     mod.ini, opencross_patch.json, rd_exe_patch.json, manifest.json
+#     mod.ini, opencross_patch.json, rd_exe_patch.json, cc_exe_patch.json (tools\cc_exe_patch.py), manifest.json
 #     movie\          no movie is shipped either: what the installer makes them from on the player's PC
 #                     (tools\movie_kr.cs, tools\movie_kr.json, build\movie\<name>.layers from tools\movie_kr.ps1)
 #   Files over 49 MB are split into .001, .002, ... (GitHub takes files up to 100 MB; the installer joins them).
@@ -235,6 +235,8 @@ Add-Patch 'font.dat' 'replace' (Get-Source 'build\font.dat' 'font.dat')
 # RADICAL DREAMERS (tools\rd_kr.ps1): into the game's data folder only, never the OpenCross mod
 Add-Patch 'radicaldreamers.dat' 'replace' (Get-Source 'build\rd\radicaldreamers.dat' 'radicaldreamers.dat')
 Copy-Item -LiteralPath (Get-Source 'build\rd\rd_exe_patch.json' 'rd_exe_patch.json') -Destination (Join-Path $out 'payload\rd_exe_patch.json')
+# the official CHRONOCROSS.exe's name entry (tools\cc_exe_patch.py): byte edits the installer checks and applies
+Copy-Item -LiteralPath (Get-Source 'build\cc\cc_exe_patch.json' 'cc_exe_patch.json') -Destination (Join-Path $out 'payload\cc_exe_patch.json')
 # the OpenCross mod's hd.dat (guides, status and menu words, room writing) and ui.dat (the start-up notices)
 foreach ($name in $ModDats.Keys) {
     $new = Join-Path $tmp "new_$name"

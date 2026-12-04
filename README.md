@@ -25,6 +25,7 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
 
 **바뀌는 것**
 - 공식 실행 파일과 OpenCross 공통: `data\lang.dat`, `data\font.dat`(대사·메뉴·글꼴), 공식 런처 설정의 언어(일본어 슬롯)
+- 공식 실행 파일: `CHRONOCROSS.exe` 의 이름 입력 화면(가나 두 쪽 → 한글 161자, 안내·쪽 이름·버튼의 한국어). 이 패치가 아는 원본이 아니면(게임 업데이트 등) 이것만 건너뜁니다.
 - RADICAL DREAMERS: `data\radicaldreamers.dat`(대사 = 일본어 칸, 한글 글꼴, 타이틀 부제), `RADICALDREAMERS.exe`(런처 언어가 日本語일 때 번역 글과 한글 글꼴을 쓰게, 메뉴 문구, 한글 이름 입력)
   - 예전 판(0.1.3~0.1.4)이 공식 런처 설정에 넣은 `RDLangKR` 줄은 지웁니다.
   - 원본 파일이 이 패치가 아는 것과 다르면(게임 업데이트 등) RD만 건너뛰고 나머지는 설치합니다.
@@ -48,7 +49,7 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
 
 - [CHRONO CROSS: THE RADICAL DREAMERS EDITION (Steam)](https://store.steampowered.com/app/1133760/)
 - (권장) [OpenCross](https://github.com/sp-hy/OpenCross/releases): `opencross.exe` 와 `XINPUT9_1_0.dll` 을 게임 폴더에 넣습니다.
-  - 시작할 때의 주의 화면, 조작 안내 이미지, 오프닝·엔딩 자막, 배경의 글씨, 메뉴 한국어, 크로노 크로스의 한글 이름 입력은 OpenCross에서만 나옵니다(RADICAL DREAMERS의 한글 이름 입력은 OpenCross 없이도 나옴).
+  - 시작할 때의 주의 화면, 조작 안내 이미지, 오프닝·엔딩 자막, 배경의 글씨, 메뉴 한국어(exe 안에 든 낱말)는 OpenCross에서만 나옵니다. 한글 이름 입력은 OpenCross 없이도 나옵니다(크로노 크로스는 0.1.7부터 공식 실행 파일에서도 같은 161자, RADICAL DREAMERS는 자음·모음 입력).
   - `XINPUT9_1_0.dll` 은 공식 런처에 OPENCROSS 버튼을 추가합니다. 그래서 Steam의 플레이 버튼으로 OpenCross를 켤 수 있습니다.
     - 게임 파일은 바꾸지 않고, 지우면 버튼이 사라집니다.
     - 이 파일만 빠졌다면 OpenCross 안에서 Esc > Update 탭으로도 설치할 수 있습니다.
@@ -80,7 +81,7 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
 
 ## 상태 (0.1.7, 2026-12-05)
 
-0.1.7에서 바뀐 것은 하나입니다: RADICAL DREAMERS의 이름 입력을 한글로 바꿨습니다. 자음·모음·받침을 골라 글자를 만들고, 정한 이름이 대사에 나옵니다(0.1.6까지는 로마자 글자표였고, 대사에는 늘 세르주). **이름 입력 화면은 게임 화면에서 확인했고, 대사에 이름이 들어가는 것은 exe의 기계어를 에뮬레이터로 돌려 확인했습니다. 설치 파일은 설치기 점검(`tests\installer_check.ps1`)으로 확인했습니다**(아래 '확인한 것').
+0.1.7에서 바뀐 것은 둘입니다: RADICAL DREAMERS의 이름 입력을 한글로 바꿨습니다(자음·모음·받침을 골라 글자를 만들고, 정한 이름이 대사에 나옵니다. 0.1.6까지는 로마자 글자표였고, 대사에는 늘 세르주). 크로노 크로스의 공식 실행 파일에서도 OpenCross와 같은 한글 161자로 이름을 입력합니다(0.1.6까지는 OpenCross에서만). **RD의 이름 입력 화면은 게임 화면에서 확인했고, 대사에 이름이 들어가는 것은 exe의 기계어를 에뮬레이터로 돌려 확인했습니다. 공식 실행 파일의 이름 입력은 exe의 기계어를 에뮬레이터로 돌려 확인했고, 게임 화면으로는 아직 보지 않았습니다. 설치 파일은 설치기 점검(`tests\installer_check.ps1`)으로 확인했습니다**(아래 '확인한 것').
 
 0.1.6에서 바뀐 것은 넷입니다: 설치 파일에서 게임 파일을 뺌(패치만 넣고 설치할 때 그 PC의 원본으로 만듦, ZIP 약 85 MB → 13 MB), OpenCross의 시작 주의 화면 2장을 한국어로, RADICAL DREAMERS의 이름을 본편 번역에 맞춤(세르주, 자코츠 대령, 일란자), 저작권·라이선스 고지(`라이선스.txt`). **0.1.6은 0.1.5 위에 설치해 크로노 크로스와 RADICAL DREAMERS의 한국어가 깨지지 않고 나오는 것을 게임 화면에서 봤습니다. RD의 이름 맞춤은 그 뒤에 바꾼 것이라 파일로만 확인했고, 시작 주의 화면은 OpenCross v0.8.2에서 봤습니다.**
 
@@ -88,6 +89,11 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
 
 - **대사·표:** hospi0 번역 기준으로 jp.csv 약 2.5만 줄, 시스템 표, 말투 칸을 변환했습니다. PC 전용 UI와 손으로 고친 곳은 370곳입니다(`text\override.tsv`: 표 240칸, 대사 130줄).
   - 0.1.5 텍스트 점검(`tools\text_check.py`): 변환한 글을 일본어 원문과 줄마다 견줘, PS1 표와 PC 대사의 모양이 달라 생긴 문제를 고쳤습니다. 0.1.4 텍스트에서 찾은 것은 전투 대사(`btel_jp.csv`) 맨 앞에 있어야 할 창 태그(`{wmode 32 128}`)가 대사 뒤로 가 있던 185줄, 전투 대사의 끝 줄바꿈이 원문과 다르던 139줄, 줄 끝 태그가 다르던 45줄(전투 대사 41, 대사 4), 표 칸의 줄 수·들여쓰기가 다르던 67칸, 전투 메시지 표(`btmes.txt`)의 줄바꿈(`\n`) 수가 다르던 23칸, 이름 태그 뒤에 이름이 한 번 더 나오던 3줄, 일본어가 남은 2곳 등이고, 0.1.5 빌드에서는 0건입니다.
+- **크로노 크로스의 한글 이름 입력 (0.1.7: 공식 실행 파일에도):** 이름 입력의 가나 두 쪽이 한글 두 쪽(가～사: 초성 ㄱ~ㅅ, 아～하: ㅇ~ㅎ, 합쳐 161자)이 되고, 안내(이름을 입력하세요)·영숫자·결정·초기화도 한국어로 나옵니다. OpenCross의 이름 입력과 같은 글자, 같은 자리입니다.
+  - 칸 하나는 PS1 게임 글꼴의 코드이고, exe는 그 코드를 `.rdata` 에 든 표(UTF-16)로 글자로 바꿉니다. 가나 두 쪽의 코드 161개가 가리키는 표 항목을 한글로 바꿨습니다(OpenCross 이름 입력표 `kJpGlyphChars` 와 같은 코드·음절). 입력한 이름은 RDE가 `ext_save.dat` 에 UTF-8로 두고 언어의 글꼴로 그리며, `font.dat` 의 일본어 슬롯 글꼴(`kb`, `kt`, `ik`)에 이 글자가 모두 있습니다.
+  - `tools\cc_exe_patch.py` 가 `build\cc\cc_exe_patch.json`(exe 바이트 고침 9곳, 399바이트)을 만들고, 설치기는 원본 해시가 맞을 때만 고칩니다(원본은 `ChronoCrossKorean_backup`. 맞지 않으면 이것만 건너뜀).
+  - 한계: 정해진 161자에서 고릅니다. RADICAL DREAMERS처럼 자음·모음으로 글자를 만들려면 두 실행 파일(공식 exe, OpenCross)의 이름 입력 코드를 새로 짜야 합니다. OpenCross는 자주 업데이트되어 이 패치는 문자열과 표만 찾아 고칩니다(기계어를 고치면 판마다 깨짐).
+  - 확인한 것: `tests\cc_name_check.py` 문제 0(exe의 기계어를 에뮬레이터로 돌려 원본과 견줌: 표를 읽는 칸 282개 중 바뀐 것은 가나 두 쪽의 161칸뿐이고 각각 OpenCross와 같은 음절, 화면의 말 6개, 고친 바이트가 표 항목과 말 자리뿐, 글꼴에 모든 글자). 게임 화면으로는 아직 보지 않았습니다.
 - **RADICAL DREAMERS (0.1.5: 일본어 슬롯):** shk-game-kr-translation의 번역 7,719줄(`text/rd/`, CC BY-NC-SA 4.0)을 `translate.txt` 의 **일본어 칸**에 넣었습니다. 한글 2,401자(완성형 2,350자 전부와 낱자 51자: 대사·메뉴의 글자와 이름 입력으로 만들 수 있는 글자. 0.1.6까지는 대사·메뉴에 쓰인 1,226자)는 나눔명조 ExtraBold로 글꼴 3개(본문 `ENFONT`, 기울임 `ENFONTI`, 이름 입력 `ENFONTN`)에 더했습니다. 타이틀의 부제 그림(`nusumenai_JP.png`)도 「― 훔칠 수 없는 보석 ―」으로 바꿨습니다.
   - RD의 일본어 모드는 `translate.txt` 를 읽지 않고 롬의 일본어를 그대로 그립니다(일본어 칸을 고쳐도 화면이 그대로였습니다). 그래서 `RADICALDREAMERS.exe` 를 고쳐, 런처 언어가 일본어(`config.ini` 의 `Language=5`)일 때 RD가 번역 글 모드(영어가 쓰는 모드)로 돌면서 글의 칸·메뉴 문구·부제 그림은 일본어 슬롯에서 가져오게 했습니다(`tools\rd_kr.json` 의 `exe`, 36곳). 크로노 크로스와 똑같이 런처 언어 日本語 = 한국어입니다.
   - 다른 런처 언어는 원래대로입니다. 영어 칸과 영어 메뉴 문구는 건드리지 않아, 런처에서 English를 고르면 영어 RD가 나옵니다.
@@ -105,7 +111,7 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
   - 확인한 것
     - 게임 화면(한글 이름 입력, 2026-12-05): 자모 글자표와 줄 이름, 안내 줄, 받침까지 합친 글자, 지우기, 결정. 정한 이름이 대사에 들어가는 것은 게임 화면으로는 보지 않았습니다.
     - 파일과 코드(한글 이름 입력): `tests\rd_name_check.py` 문제 0(exe의 기계어를 에뮬레이터로 돌림: 글자 해석, 글자표 칸, 글자 합치기 11,172가지와 무작위 3,000개, 기본 이름, 대사의 `[NAME]` 에 정한 이름이 들어가는지), `tools\text_check.py --rd` 문제 0, 빌드한 exe·dat·글꼴이 게임에서 시험한 것과 바이트까지 같음
-    - 설치 파일(0.1.7): `tests\installer_check.ps1` 새로 설치 146개, 0.1.6 위에 갱신 162개, 0.1.5 위에 갱신 158개 항목 모두 통과. 설치기가 만드는 `RADICALDREAMERS.exe` 는 게임에서 시험한 것과 해시가 같고, `radicaldreamers.dat` 은 멤버 내용이 같습니다(부제 그림만 PNG 압축이 다름). 0.1.6 패키지와 견줘 바뀐 파일은 RADICAL DREAMERS 패치, exe 고침 목록, 버전 표기, 안내문·라이선스뿐입니다.
+    - 설치 파일(0.1.7): `tests\installer_check.ps1` 새로 설치 190개, 0.1.6 위에 갱신 207개, 0.1.5 위에 갱신 203개 항목 모두 통과(공식 실행 파일의 이름 입력 고침 포함). 설치기가 만드는 `RADICALDREAMERS.exe` 는 게임에서 시험한 것과 해시가 같고, `radicaldreamers.dat` 은 멤버 내용이 같습니다(부제 그림만 PNG 압축이 다름). 0.1.6 패키지와 견줘 바뀐 파일은 RADICAL DREAMERS 패치, RD exe 고침 목록, 공식 exe 고침 목록(`cc_exe_patch.json`, 새 파일), 설치기(`installer.ps1`), 버전 표기, 안내문·라이선스뿐입니다.
     - 게임 화면(0.1.6, 0.1.5 위에 설치, 2026-12-04): 한국어가 깨지지 않고 나옴(이름을 본편에 맞추기 전의 빌드)
     - 게임 화면(0.1.5, 일본어 슬롯, 2026-12-04, 1920×1080): 첫 화면, 프롤로그, 이름 입력(문구와 START·Space 아이콘), 첫 대사(줄바꿈, ▽), ESC 메뉴·키 바인딩 화면·조작 도움말, 게임 안 메뉴(I: 게임 종료, 스테레오, 데이터 없음)
       - 첫 화면의 한국어 줄은 가운데가 게임 화면 가운데에서 오른쪽으로 11px입니다(빈칸 하나가 약 12.5px). 같은 화면의 다른 두 줄도 오른쪽으로 8px, 18.5px라 그 사이에 옵니다.
@@ -126,6 +132,7 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
   - `opencross.exe` 의 설정 창(Esc): 탭, 항목, 도움말, 버튼, 알림 약 590곳과 가이드 오버레이·멀티플레이 채팅(0.1.2, `text/oc_ui_*.tsv`). 설정 창 글꼴(ImGui)을 맑은 고딕으로 바꾸고 글자 범위에 한글을 넣었습니다.
     - 영어로 남는 것: OpenCross가 이름으로도 쓰는 단어(`opencross.ini`·`mod.ini` 의 섹션·키와 같은 문자열 `Game`, `Language`, `Display`, `Mods`, `Debug`, `Enabled`...: MSVC가 같은 문자열을 하나로 합쳐 번역하면 설정을 못 읽습니다), 한글이 들어갈 자리가 모자란 짧은 말(`Auto-save`, `Monitor`, `Style`...), 숫자 표시, 디버그용 수치와 스크립트 이름
 - **남은 일:**
+  - 공식 실행 파일: 한글 이름 입력을 게임 화면에서 확인. exe 안에 컴파일된 일본어 낱말(메뉴·전투 명령·상태 이상·능력치·상점 등 UTF-8 문자열 86개. OpenCross에서는 `opencross.exe` 를 고쳐 한국어)
   - 공식 실행 파일용 안내 이미지·영상·배경: `hd.dat` 재포장과 Bink 2 인코더 라이선스가 필요합니다.
   - 엔딩 영상·족자 번역 검수, 배경 글씨 더 찾기, 클래식(SD) 모드, 실제 플레이 점검
   - RADICAL DREAMERS: 아직 못 본 화면(타이틀, 선택지, 기울임 대사, 저장·불러오기, 0.1.6에서 바꾼 이름과 이름 입력에서 정한 이름이 나오는 장면) 확인, 조작 안내 그림, 번역 검수(shk 시트 7,719줄 중 검수 표시는 52줄)
@@ -142,10 +149,10 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
 | `text/rd/` | RADICAL DREAMERS 번역 시트(shk-game-kr-translation, CC BY-NC-SA 4.0, `text/rd/README.md`) |
 | `fonts/neodgm/` | Neo둥근모(OFL) |
 | `fonts/nanummyeongjo/` | 나눔명조 ExtraBold(OFL): RADICAL DREAMERS 글꼴의 한글 |
-| `tests/` | OpenCross 화면 점검 스크립트(`run_route.ps1`, `routes/*.txt`, 시작 화면 `boot_shots.ps1`), RADICAL DREAMERS 화면 점검(`rd_check.ps1`)과 한글 이름 입력 점검(`rd_name_check.py`, x86 에뮬레이터 `x86emu.py`), 설치기 점검(`installer_check.ps1`) |
+| `tests/` | OpenCross 화면 점검 스크립트(`run_route.ps1`, `routes/*.txt`, 시작 화면 `boot_shots.ps1`), RADICAL DREAMERS 화면 점검(`rd_check.ps1`), 한글 이름 입력 점검(RD `rd_name_check.py`, 공식 실행 파일 `cc_name_check.py`, x86 에뮬레이터 `x86emu.py`), 설치기 점검(`installer_check.ps1`) |
 
 저장소에 넣지 않는 폴더(`.gitignore`):
-- `backup/` `orig/`: 게임 원본과 그 압축 해제본. `tools\setup.py` 로 만듭니다(RADICAL DREAMERS 원본은 `tools\rd_kr.ps1`).
+- `backup/` `orig/`: 게임 원본(`lang.dat`, `font.dat`, `CHRONOCROSS.exe` 등)과 그 압축 해제본. `tools\setup.py` 로 만듭니다(RADICAL DREAMERS 원본은 `tools\rd_kr.ps1`).
 - `build/`: 빌드 결과
 - `work/`: 0.1.4까지 오프닝 영상 프레임을 풀던 작업 폴더
 - `dist/`: 설치 파일 패키지(빌드 결과)
@@ -173,9 +180,10 @@ python -I tools\img_status.py
 python -I tools\img_guide.py build
 powershell -ExecutionPolicy Bypass -File tools\img_notice.ps1
 powershell -ExecutionPolicy Bypass -File tools\oc_exe_patch.ps1
+python -I tools\cc_exe_patch.py
 ```
 
-- `setup.py`: `backup\` 에 원본을 복사하고 `orig\lang` 에 풉니다.
+- `setup.py`: `backup\` 에 원본(`lang.dat`, `font.dat`, `CHRONOCROSS.exe`)을 복사하고 `orig\lang` 에 풉니다.
 - `ui_overrides.py`: `text\override.tsv` 를 만듭니다.
 - `cc_text.py`: `build\lang\*` 를 만듭니다.
 - `cc_font.py`: `build\font.dat` 를 만듭니다.
@@ -194,6 +202,9 @@ powershell -ExecutionPolicy Bypass -File tools\oc_exe_patch.ps1
   - `opencross.ini`·`mod.ini` 의 섹션·키와 같은 문자열은 거부합니다(`$IniNames`).
   - 이름 입력표는 이전 명세(`build\opencross\opencross_patch.json`, 다른 곳이면 `-GlyphsFrom <json>`)의 것을 그대로 씁니다. 처음 빌드할 때나 그 표를 바꿀 때는 `oc_exe_patch.py`(v0.8.2 `backup\opencross.exe` 기준, 게임 메뉴 문자열과 이름 입력표만)를 먼저 돌립니다.
   - 확인: `powershell -ExecutionPolicy Bypass -File tests\run_route.ps1 settings -TestExe build\opencross\opencross.exe`
+- `cc_exe_patch.py`: `build\cc\cc_exe_patch.json`(설치기가 사용자의 `CHRONOCROSS.exe` 에 적용하는 바이트 고침)과 시험용 `build\cc\CHRONOCROSS.exe` 를 만듭니다. 기준 원본은 `backup\CHRONOCROSS.exe` 입니다.
+  - 이름 입력표의 음절은 `oc_exe_patch.py` 의 것(OpenCross와 같음)을, 화면의 말은 `text\oc_exe_strings.tsv` 의 번역을 씁니다. 한국어 UTF-8이 원래 바이트 안에 들어가야 합니다.
+  - 확인: `python -I tests\cc_name_check.py`(아래 '확인 방법')
 
 자막 영상 3개(오프닝 `a01op`, 엔딩 `b28end`·`final`)는 한 번에 만듭니다.
 
@@ -333,6 +344,16 @@ python -I tests\rd_name_check.py
 - 기본 이름과 첫 커서 자리, 빈 이름일 때의 회색 이름, 글자표 글꼴 폭, 대사의 `[NAME]`(`0041F8D0` 에 정한 이름을 넣어 돌림)
 - 만든 글꼴에 이름 입력으로 만들 수 있는 글자가 모두 있는지, `translate.txt` 의 `[NAME]` 수
 
+크로노 크로스 공식 실행 파일의 한글 이름 입력은 `tests\cc_name_check.py` 로 봅니다. 게임을 켜지 않고, 고친 exe(`build\cc\CHRONOCROSS.exe`)와 원본(`backup\CHRONOCROSS.exe`)의 기계어를 같은 에뮬레이터로 돌립니다. 몇 초 걸립니다.
+
+```powershell
+python -I tests\cc_name_check.py --font "<게임 폴더>\data\font.dat"
+```
+
+- 이름 입력 칸(`00420C17`: 칸 번호 → 게임 글꼴 코드 → 표의 글자): 칸 번호 0~511을 원본과 견줘, 표를 읽는 칸 282개 중 바뀐 것이 가나 두 쪽의 161칸뿐이고 각각 정한 음절인지(원래는 가나인지)
+- 화면의 말 6개(안내, 쪽 이름, 버튼), 고친 exe가 원본에 명세의 바이트 고침만 더한 것인지(고친 바이트가 표 항목과 말 자리뿐), 해시
+- OpenCross 명세(`opencross_patch.json`, 기본은 패키지의 것)와 같은 코드·음절인지, `--font` 의 일본어 슬롯 글꼴(`kb`, `kt`, `ik`)에 모든 글자가 있는지(기본은 `build\font.dat`. 한국어 `font.dat` 이면 됩니다)
+
 설치기는 `tests\installer_check.ps1` 로 봅니다. 게임 폴더가 아니라 임시 폴더에 만든 가짜 게임 폴더(원본 파일은 `backup\`, `data\hd.dat`·`data\ui.dat` 은 게임의 그 파일에서 패치가 읽는 멤버만 옮긴 것)에서 패키지의 설치기를 돌리고, 결과를 파일 해시로 확인합니다. 게임 폴더는 읽기만 합니다. 플레이어의 런처 설정도 건드리지 않습니다(설치기 사본이 가짜 문서 폴더의 `config.ini` 를 씀).
 
 ```powershell
@@ -341,7 +362,7 @@ powershell -ExecutionPolicy Bypass -File tests\installer_check.ps1 -From <이전
 powershell -ExecutionPolicy Bypass -File tests\installer_check.ps1 -Movies
 ```
 
-- 기본: 설치(`-NoMovie`: 만든 파일이 빌드할 때 만든 것과 같은지, `state.json` 에 적혔는지), 다시 설치(다시 쓰는 파일이 없는지), 게임의 `hd.dat`·`ui.dat` 이 다를 때 모드의 그 파일만 건너뛰는지, 영상을 만들 수 없을 때(`bink2w32.dll`·`movie.dat` 이 없거나 다른 파일일 때) 그 단계만 건너뛰는지, 제거(원본 해시로 되돌아가는지, 설정이 돌아가는지), 원본도 패치본도 아닌 `lang.dat` 이 있고 백업이 없을 때 아무것도 쓰지 않고 멈추는지.
+- 기본: 설치(`-NoMovie`: 만든 파일이 빌드할 때 만든 것과 같은지, `state.json` 에 적혔는지), 다시 설치(다시 쓰는 파일이 없는지), `CHRONOCROSS.exe`(명세대로 고치고 원본을 보관하는지, 예전 판이 고친 exe는 보관한 원본에서 다시 고치는지, 모르는 exe(게임 업데이트)는 그대로 두고 아무것도 쓰지 않는지), 게임의 `hd.dat`·`ui.dat` 이 다를 때 모드의 그 파일만 건너뛰는지, 영상을 만들 수 없을 때(`bink2w32.dll`·`movie.dat` 이 없거나 다른 파일일 때) 그 단계만 건너뛰는지, 제거(원본 해시로 되돌아가는지, 설정이 돌아가는지), 원본도 패치본도 아닌 `lang.dat` 이 있고 백업이 없을 때 아무것도 쓰지 않고 멈추는지.
 - `-GameDir <게임 폴더>`: `hd.dat`·`ui.dat`(과 `-Movies` 의 `movie.dat`·`bink2w32.dll`)을 읽을 게임 폴더. 없으면 Steam 폴더에서 찾고, 게임이 없으면 `hd.dat`·`ui.dat` 없이 봅니다.
 - `-From`: 이전 패키지를 먼저 설치하고 그 위에 갱신합니다(예전 판의 영상을 그대로 두는지, `RDLangKR` 줄을 지우는지).
 - `-Movies`: 게임의 `data\movie.dat` 으로 영상을 실제로 만듭니다(몇 분). 다시 설치하면 그대로 두는지, 하나를 지우면 같은 그림과 소리로 다시 만드는지도 봅니다(mp4에 적히는 만든 시각은 빼고 견줍니다).
