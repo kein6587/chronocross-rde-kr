@@ -1,0 +1,26 @@
+# Game data and everything built from it (Square Enix): never commit.
+#   backup/  original lang.dat / font.dat / opencross.exe      orig/  unpacked lang.dat
+#   build/   patched files, OpenCross mod, reports, test runs  work/  decoded movie frames
+/backup/
+/orig/
+/build/
+/work/
+# the installer package (tools/make_package.py): it holds patched game files, so it is never published here
+/dist/
+
+# hospi0's tables come from the hospi0 submodule; ps1/tsv is only for a local copy (tools/cc_text.py reads either).
+# They hold the PS1 game's Japanese text: never commit.
+/ps1/
+
+# Third-party programs: RAD Video Tools may not be redistributed; take OpenCross from its releases.
+/ext/
+
+# Fonts: only neodgm (OFL, the small font) and nanummyeongjo (OFL, the Hangul of RADICAL DREAMERS' fonts, tools/rd_kr)
+# are kept here. Callifont_Samulnori/ (사물놀이체, the brush writing of tools/room_kr) may not be redistributed: everyone
+# gets it from Callifont (README); the rest are preview candidates.
+/fonts/*
+!/fonts/neodgm/
+!/fonts/nanummyeongjo/
+
+__pycache__/
+*.pyc

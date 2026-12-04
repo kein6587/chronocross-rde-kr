@@ -1,0 +1,17 @@
+{
+ "signs": [
+  {"room": "alu_a05i",
+   "note": "the hanging scroll in the chief's house (Radius): 選ばれし者の / 恍惚と不安 (text 1:473#9-11: 선택받은 자의 황홀과 불안); the small signature at the bottom left (perhaps ゴンジー, not confirmed anywhere) is kept as it is",
+   "layer": 0, "box": [-112, 420, 84, 668],
+   "paper": [[-86, 444], [45, 442], [57, 638], [-71, 646]], "ink_max": 150,
+   "keep": [[[-79, 563], [-57, 563], [-57, 598], [-55, 604], [-47, 605], [-45, 611], [-45.5, 614], [-47.6, 616], [-50, 617.7], [-52, 620.2],
+             [-53.2, 623.2], [-55, 625.5], [-55.8, 629.3], [-54.7, 633], [-54.7, 638], [-55, 641], [-79, 641]]],
+   "font": "Callifont Samulnori Medium", "font_file": "fonts/Callifont_Samulnori/TTF/CallifontSamulnori-Medium.ttf",
+   "font_source": "사물놀이체 (Callifont): free from https://callifont.com/product/samulnori/ after logging in; unzip it into fonts/. The font file may not be redistributed, so it is not in this repository",
+   "size": 40, "weight": 0.6, "color": [36, 30, 24], "tint": 0.2, "opacity": 0.95,
+   "columns": [
+    {"text": "선택받은 자의", "x": 16, "y": 448, "pitch": 26, "gap": 3, "bottom": 632, "jitter": 3},
+    {"text": "황홀과 불안", "x": -32, "y": 484, "pitch": 26, "gap": 3, "bottom": 638, "jitter": 3}
+   ]}
+ ]
+}

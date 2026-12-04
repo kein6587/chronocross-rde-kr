@@ -1,0 +1,16 @@
+# Title -> vibration page -> control guides 1 and 2 -> name entry.
+0 wait flow title 6000
++120 action
++120 action
++120 action
++90 screenshot ng_vibration.png
+- action
+- wait guide 1 2400
++40 screenshot ng_guide1.png
+- tap confirm
+- wait guide 2 1200
++40 screenshot ng_guide2.png
+- tap confirm
+- wait flow name 2400
++90 screenshot ng_name.png
++10 quit

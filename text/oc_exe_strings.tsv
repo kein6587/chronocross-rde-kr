@@ -1,0 +1,152 @@
+enc	jp	ko	where
+u8	ステータス	상태	main menu list (main_menu_main.cpp kMainLabels)
+u8	エレメント	엘리먼트	main menu list, Chronicle page
+u8	そうび	장비	main menu list
+u8	アイテム	아이템	main menu list, bestiary loot panel
+u8	カスタマイズ	커스터마이즈	main menu list
+u8	ファイル	파일	main menu list (Save/Load)
+u8	つかう	사용	element Use/Allocate
+u8	はいち	배치	element Use/Allocate
+u8	オープンクロス	오픈크로스	OpenCross menu row (main_menu_opencross.cpp)
+u8	クロニクル	연대기	OpenCross groups
+u8	エクストラ	엑스트라	OpenCross groups
+u8	かいわログ	대화]로그	OpenCross groups
+u8	じっせき	업적	OpenCross groups, options
+u8	モンスターずかん	몬스터]도감	Chronicle pages
+u8	キャラクター	캐릭터	Chronicle pages
+u8	だいじなもの	중요]아이템	Chronicle pages
+u8	たからばこ	보물상자	Chronicle pages, records
+u8	オプション	옵션	OpenCross pages, achievements
+u8	ジュークボックス	주크박스	Extras pages
+u8	シアター	극장	Extras pages
+u8	ポートレート	초상화	Extras pages
+u8	モデル	모델	Extras pages
+u8	ドロップ	드롭	bestiary loot
+u8	レアドロップ	레어]드롭	bestiary loot
+u8	ぬすむ	훔치기	bestiary loot
+u8	レアぬすむ	레어훔치기	bestiary loot
+u8	じゃくてん	약점	bestiary
+u8	ならび：ばんごう	정렬：번호	bestiary order
+u8	ならび：なまえ	정렬：이름	bestiary order
+u8	ならび：ばしょ	정렬：장소	bestiary order
+u8	タイプ	타입	bestiary variants
+u8	ばしょ	장소	bestiary panels, records
+u8	とくせい	특성	bestiary panels
+u8	ゲームをよみこみちゅう…	게임을]읽는]중…	Chronicle (reading the game)
+u8	よわいじょうたい	약한]상태	bestiary
+u8	コピーできない	복사]불가	bestiary Dopplegang
+u8	コピーできる	복사]가능	bestiary Dopplegang
+u8	コピーずみ	복사]완료	bestiary Dopplegang
+u8	オフ	끔	OpenCross options (main_menu_options.cpp)
+u8	オン	켬	OpenCross options
+u8	はい	예	options, dialogue log
+u8	いいえ	아니오	options, dialogue log
+u8	ヒント	힌트	options
+u8	すべて	전체	options, achievements filter
+u8	すべてみせる	모두]보기	options
+u8	リセット	리셋	options
+u8	すべてかいほう	모두]해금	options
+u8	つうちをかくす	알림]숨기기	options
+u8	ネタバレをみせる	스포일러]보기	options
+u8	きろくをすべてけしますか？プリセットはのこります。	기록을]모두]지울까요?]프리셋은]남습니다.	options reset question
+u8	プリセットほぞん	프리셋]저장	grid presets (main_menu_presets.cpp)
+u8	プリセットよみこみ	프리셋]불러오기	grid presets
+u8	このグリッドを\n3つのスロットに\nほぞんします。	이]그리드를\n슬롯]3개]중]하나에\n저장합니다.	grid presets help
+u8	もっているエレメントで\nグリッドをうめます。	가진]엘리먼트로\n그리드를]채웁니다.	grid presets help
+u8	スロット	슬롯	grid presets
+u8	なし	없음	grid presets
+u8	さいじょうい	최상위	grid presets
+u8	たりないエレメント：	부족한]엘리먼트：	grid presets
+u8	よみこみちゅう	읽는]중	records (main_menu_records.cpp)
+u8	のがした	놓침	records
+u8	もうすぐおわり	곧]마감	records
+u8	ほうほう	방법	records
+u8	きげん	기한	records
+u8	ストーリーで	스토리	records
+u8	かいわでえらぶ	대화에서]선택	records
+u8	もちもの：	소지품：	records
+u8	パーティー：	파티：	records
+u8	ほかがいないとき	다른]이가]없을]때	records
+u8	つかえる	사용가능	records
+u8	みんな	모두	records
+u8	まだいない	아직]없음	records
+u8	おみせ	상점	records
+u8	エネミー	적	records
+u8	ひろいもの	습득물	records
+u8	ぜんぶ	전부	records
+u8	そのほか	그]외	records
+u8	みかいふう	미개봉	records
+u8	ページ	페이지	records, achievements
+u8	ストーリーとばしょ	스토리와]장소	achievements filter (main_menu_achievements.cpp)
+u8	ボス	보스	achievements filter
+u8	なかま	동료	achievements filter
+u8	エレメントとわざ	엘리먼트와]기술	achievements filter
+u8	バトル	전투	achievements filter
+u8	アイテムとエンディング	아이템과]엔딩	achievements filter
+u8	かいじょ	해제	achievements
+u8	みかいじょ	미해제	achievements
+u8	さいせいちゅう	재생]중	extras (main_menu_extras.cpp)
+u8	じかん	시간	extras
+u8	おんげん	음원	extras
+u8	リマスター	리마스터	extras
+u8	オリジナル	오리지널	extras
+u8	モード	모드	extras
+u8	リピート	반복	extras
+u8	シャッフル	셔플	extras
+u8	ムービー	영상	extras
+u8	ディスク	디스크	extras
+u8	さいせい	재생	extras
+u8	スタイル	스타일	extras
+u8	ポーズ	포즈	extras
+u8	ダメージ	피격	extras (model pose)
+u8	じどうかいてん	자동]회전	extras
+u8	会話ログ	대화로그	dialogue log window (dialogue_log_view.cpp)
+u8	ロード：	로드：	dialogue log window
+u8	まだ会話はありません。	아직]대화가]없습니다.	dialogue log window
+u8	決定：ボイスをもう一度聞く	결정：음성]다시]듣기	dialogue log window
+u8	ログをけす	로그]삭제	dialogue log window
+u8	ログをすべてけしますか？	로그를]모두]지울까요?	dialogue log window
+u8	パーティは力尽きてしまった…	파티는]힘이]다하고]말았다…	retry prompt (retry_prompt.cpp)
+u8	もう一度戦う	다시]싸운다	retry prompt
+u8	準備してから戦う	준비하고]싸운다	retry prompt
+u8	あきらめる	포기한다	retry prompt
+u8	あなたのターン	당신의]턴	versus battle (battle_view_versus.cpp)
+u8	{}のターン	{}의]턴	versus battle
+u8	{}を待っています... {}	{}]대기]중...]{}	versus battle
+u8	再接続中... {}	재접속중...]{}	versus battle
+u8	装備中	장비중	shop panel (shop_screen.cpp)
+u8	装備できない	장비]불가	shop panel
+u8	変化なし	변화없음	shop panel
+u8	ほかに1人が装備できる	1명]더]장비]가능	shop panel
+u8	ほかに%d人が装備できる	%d명]더]장비]가능	shop panel
+u8	旅の娘	소녀	Kid before she is named (char_name.cpp)
+u8	次元のはざま	차원의]틈새	bestiary place (bestiary.cpp)
+u32	強くてNew Game	New Game +	title, New Game+ variant (title_screen.cpp)
+u32	強くてContinue	Continue +	title, New Game+ variant
+u32	バイブレーション機能	진동]기능	title vibration page, pause screen
+u32	ワールド名表示	월드명]표시	pause screen (pause_screen.cpp)
+u32	名前を入力して下さい	이름을]입력하세요	name entry (name_entry.cpp)
+u32	英数字	영숫자	name entry button
+u32	決定	결정	name entry button
+u32	初期化	초기화	name entry button
+u32	カタカナひらがな	가～사아～하	name entry (glyph preparation)
+u32	カタカナ	가～사	name entry button: Hangul page 1 (initials ㄱ..ㅅ, oc_exe_patch.grid_remap)
+u32	ひらがな	아～하	name entry button: Hangul page 2 (initials ㅇ..ㅎ)
+u32	大佐	대령	Viper's title (char_name.cpp)
+u32	大	대	name entry, Viper's title
+u32	佐	령	name entry, Viper's title
+u32	属性:	속성:	battle innate label (battle_view_ui.cpp)
+u32	攻撃	공격	battle command
+u32	エレメント	엘리먼트	battle command
+u32	防御	방어	battle command
+u32	逃走	도주	battle command
+u32	交代	교대	battle command (party swap)
+u32	ターン終了	턴]종료	battle command (versus)
+u32	命中率	명중률	battle HIT% caption
+u32	弱－(	약－(	battle strength rows
+u32	中－(	중－(	battle strength rows
+u32	強－(	강－(	battle strength rows
+u32	降参しますか？	항복할까요?	versus battle
+u32	はい	예	versus battle
+u32	いいえ	아니오	versus battle
+u32	控え	대기	party screen reserve (party_screen.cpp)

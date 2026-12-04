@@ -1,0 +1,83 @@
+This repository contains material under different terms.
+
+1. Code (tools/, installer/, tests/) - MIT License
+
+Copyright (c) 2026 kein6587
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+   The font decryption in tools/rd_kr.cs (class RdCrypt) is ported from
+   tools/rdcrypt.py of https://github.com/shk-game-kr-translation/chronocross-kr,
+   which is under the MIT License:
+
+   Copyright (c) 2026 shk-game-kr-translation
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+   The Korean text inside the code (the Korean strings of tools/ui_overrides.py)
+   is not covered by this license: see 2.
+
+2. CHRONO CROSS Korean text (text/override.tsv, text/movie_kr.tsv, the Korean
+   strings of tools/ui_overrides.py)
+
+   Based on hospi0's translation (https://github.com/hospi0/chronocross-kr-patch),
+   reworded for the PC release, plus text written for this patch (PC-only UI, the
+   ending movie text). hospi0's translation belongs to hospi0; this repository grants
+   no license to it. hospi0's translation tables are not in this repository: the
+   hospi0 submodule points to them.
+
+3. RADICAL DREAMERS translation (text/rd/, text/rd_fix.json) -
+   Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+   https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+   text/rd/: Copyright (c) 2026 shk-game-kr-translation
+   (https://github.com/shk-game-kr-translation/chronocross-kr), unchanged.
+   text/rd_fix.json lists the changes this patch makes to it at build time, under the
+   same license.
+
+4. OpenCross string tables (text/oc_exe_strings.tsv, text/oc_ui_*.tsv)
+
+   The original strings are OpenCross's (https://github.com/sp-hy/OpenCross,
+   GNU General Public License v3.0); these tables and their Korean translations are
+   under the same license (https://www.gnu.org/licenses/gpl-3.0.html).
+
+5. Fonts - SIL Open Font License 1.1
+   fonts/neodgm/ (see fonts/neodgm/LICENSE.txt)
+   fonts/nanummyeongjo/ (see fonts/nanummyeongjo/OFL.txt)
+
+The game: CHRONO CROSS (c) 1999 SQUARE / THE RADICAL DREAMERS EDITION (c) 2022
+SQUARE ENIX. No game files and no game script are in this repository. Where the
+code or a table has to name original text, it uses short UI words or hashes of the
+original text.

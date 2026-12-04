@@ -1,0 +1,24 @@
+# The OpenCross row of the main menu: groups, Chronicle, bestiary, Extras.
+# ini Debug.Room=alu_a03i
+# ini Debug.ScriptSpeed=4
+# ini Game.OpenCrossMenu=1
+0 wait idle 3000
+- request menu
+- wait menu open 600
++60 tap down
++20 tap down
++20 tap down
++20 tap down
++20 tap down
++30 tap confirm
++40 screenshot oc_groups.png
+- tap confirm
++40 screenshot oc_chronicle.png
+- tap confirm
++150 screenshot oc_bestiary.png
+- tap cancel
++40 tap cancel
++40 tap down
++20 tap confirm
++40 screenshot oc_extras.png
++10 quit

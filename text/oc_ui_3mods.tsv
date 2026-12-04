@@ -1,0 +1,115 @@
+en	ko	where
+Hide unused	숨기기	Mods > addons (imgui_mods_tab.cpp)
+Show unused ({})	미사용 ({})	Mods > addons
+Textures {:.0f} %###textures	텍스처 {:.0f} %###tx	Mods > Textures header (dumping)
+Textures###textures	텍스처###tx	Mods > Textures header
+Dump the game's textures as PNGs, to make texture mods from, or export the models as glTF.	텍스처를 PNG로, 모델을 glTF로 추출 (모드 제작용).	Textures help
+This session: %u dumped, %u replaced%s	이번: %u 덤프, %u 교체%s	Textures
+ (write errors, see the log)	 (쓰기 오류: 로그)	Textures
+Battle stages	전투 무대	Textures
+The battle stage (floor and scenery) textures.	전투 무대(바닥과 풍경)의 텍스처.	help
+The title scene textures.	타이틀 텍스처.	help
+The 3D room meshes and the models in them.	방의 3D 메시와 그 안의 모델.	help
+Models	모델	Textures
+The character and monster models.	캐릭터와 몬스터 모델.	help
+Weapons	무기	Textures
+The battle weapons (every part of every weapon pack…	전투 무기 (캐릭터와 몬스터의 모든 무기 팩, 모든 부품).	help
+The effect sprite sheets and effect meshes.	이펙트 스프라이트와 메시.	help
+Models at 1x	1x 모델	Textures
+Write the models at their original size…	RDE HD 텍스처 대신 원래 크기(HD의 원본)로 모델을 씁니다: 직접 업스케일할 때 깨끗한 출발점. 파일 이름이 같아 업스케일한 파일을 그대로 모드에 넣을 수 있음.	help
+Dump all textures	전체 덤프	Textures button
+Loads the ticked kinds in the background and writes their textures…	체크한 종류를 백그라운드에서 읽어 (파일이 아닌) 텍스처를 PNG로 <GameDir>/dump/textures에 씀.\n전투 무대, 타이틀, 방 메시는 물체당 1장. 그동안 플레이 가능.\n하위 폴더째 mods/<name>/textures/에 복사하면 교체.	help
+Cancel	취소	buttons
+Export all models	모델 추출	Textures button
+Writes every field, battle and Status-screen model and every weapon as glTF…	필드, 전투, 상태 화면의 모든 모델과 무기를 glTF(.glb)로 <GameDir>/dump/models에 씀. 원본 아트(classic/)와 HD 아트(hd/)로 한 번씩: 메시, 골격, 텍스처, 모든 애니메이션(스크립트의 클립 번호로). 그동안 플레이 가능.	help
+Cancel###export_cancel	취소###export_cancel	button
+Set by %s.	%s 설정.	addon setting
+Overriding 	덮어씀: 	addon setting
+Your setting replaces 	내 설정 우선: 	addon setting
+'s. Click to use 	 대신. 클릭: 	addon setting
+'s again.	 복원	addon setting
+{} to {}.	{}~{}.	addon range
+Addons	확장	Mods section
+Addons change how the base game plays…	확장은 기본 게임 플레이를 바꿈. 여기 설정이 모드 설정보다 우선.\n키트는 혼자 작동하지 않고 쓰는 모드가 켬.	Addons help
+Mod kits	키트	Mods section
+No enabled mod uses one.	쓰는 모드 없음.	Mod kits
+Unused	안씀	Mod kits
+Used by %s	%s 사용	Mod kits
+Switch it on in the list to change these.	목록에서 켜야 바꿀 수 있음.	addon
+Used by	사용:	Mod kits
+No enabled mod.	모드 없음.	Mod kits
+Nothing to switch: the mods that use it decide.	바꿀 것 없음: 쓰는 모드가 정함.	Mod kits
+Opened chests stay opened. Switched off…	연 상자는 열린 채. 끄면 얻지 않은 것은 원래대로, 받은 것은 남음. 상점·드롭·인카운트는 즉시, 상자는 다음 방부터, 시작 장비와 엘리먼트는 새 게임부터.	Randomizer
+{} to {}. The same seed and settings give the same game.	{}~{}. 같은 시드와 설정이면 같은 게임.	Randomizer
+New seed	새로	Randomizer
+Picks a seed at random.	시드를 무작위로.	Randomizer
+Changing the seed in the middle of a game…	게임 도중 시드를 바꾸면 두 번 얻거나 못 얻는 것이 생길 수 있음.	Randomizer
+0: a thing only trades places with one of similar value…	0: 비슷한 가치와 단계의 것끼리만 바꿈. 100: 어디로든. 모든 것은 한 번씩 있어 제작과 기록은 그대로. 중요 아이템은 고정, 보스와 이야기 전투는 그 자리.	Randomizer
+This seed	시드	Randomizer
+Prepared when the game first needs it.	처음 필요할 때 준비됨.	Randomizer
+Nothing is switched on: the game is as it ships.	켠 것 없음: 원래 게임 그대로.	Randomizer
+Can't be read	읽기 실패	mod list
+May run slowly	느릴 수도	mod list
+A large 7z or RAR can only be read from the start…	큰 7z, RAR은 처음부터만 읽힘. mods 안 폴더에 풀어 주세요.	mod list
+{} file{} match no game file	짝 없는 파일 {}개	mod issues
+{} file{} match several game files	짝이 여럿인 파일 {}개	mod issues
+: the same name in two archives	: 두 압축에 같은 이름	mod issues
+{} file{} replaced by a mod above	위 모드가 바꾼 파일 {}개	mod issues
+{} model{} not used	미사용 모델 {}	mod issues
+\n\nSelect the mod for the details.	\n\n모드를 고르면 자세히.	mod issues
+Show only the mods that load in this art mode (All: every mod).	이 아트 모드의 모드만 표시 (All: 전부).	mod list filter
+Hide empty	숨기기	mod list
+Show empty ({})	빈 폴더 ({})	mod list
+Folders in mods with nothing in them: nothing loads from them.	mods 안의 빈 폴더: 읽을 것이 없음.	mod list
+Load order prioritizes mods higher in the list…	목록 위쪽 모드가 우선합니다: 두 모드가 같은 파일을 바꾸면 위의 것이 이깁니다.\n줄의 손잡이를 끌어 옮기거나, 선택하고 Alt+Up / Alt+Down.\n게임패드: 모드에서 A를 누른 채 D-pad로 옮기고 A를 떼어 놓기.	mod list help
+Drag to change the load order.	끌어서 순서 변경.	mod list
+An empty folder: nothing to switch.	빈 폴더: 켤 것 없음.	mod list
+Switches this mod on or off.	이 모드를 켜고 끔.	mod list
+(empty)	(빔)	mod list, Debug party
+\nGreen: active in the current art mode.	\n초록: 현재 아트에서 켜짐.	mod list
+An empty folder: nothing loads from it.	빈 폴더: 읽을 것 없음.	mod list
+Game data has no art mode: it loads in every art mode.	게임 데이터는 아트 모드 무관.	mod list
+The art mode this mod loads in: Mod (Modded), SD (Original), HD, or All.	읽히는 아트 모드: Mod(모드), SD(원본), HD, All(전부).	mod list
+The art mode this mod loads in: Mod (Modded), SD (Original), HD, or All. Its game…	읽히는 아트 모드: Mod(모드), SD(원본), HD, All(전부). 게임 데이터는 항상 읽힘.	mod list
+Select a mod to see its details.	모드를 고르면 자세히.	mod details
+Version 	버전 	mod details
+ (off)	 (끔)	mod details
+Contents	내용	mod details
+replaced files, in the art modes Load on picks	교체 파일 (Load on의 아트 모드에서)	mod details
+voice lines	음성	mod details
+shader looks	셰이더	mod details
+game data files, every art mode	게임 데이터, 모든 아트	mod details
+new files	새파일	mod details
+Wins %zu file%s over the mods below it.	아래 모드보다 우선: %zu개	mod details
+Changes game data: switching it on or off, or moving it…	게임 데이터를 바꿈: 켜고 끄거나 옮기면 다음 실행부터 적용.	mod details
+Engine features	엔진 기능	mod details
+used by its scripts (Requires)	스크립트용 (Requires)	mod details
+None that this OpenCross has (see Issues).	이 OpenCross엔 없음 (문제 참고).	mod details
+Issues	문제	mod details
+Mods ({}/{})###mods	모드 ({}/{})###m	Mods sub-tab
+No mods found.	모드 없음.	Mods sub-tab
+Engine features###features	엔진 기능###features	Mods sub-tab
+Randomizer###randomizer	랜덤화###randomizer	Mods sub-tab
+Rescan	다시	Mods button
+Looks at the mods folder again for new, removed or changed mods.	mods 폴더에서 바뀐 모드를 다시 찾음.	Rescan help
+Opens the game's page on Nexus Mods in your web browser.	브라우저로 Nexus Mods의 게임 페이지 열기.	Discover Mods help
+Model Viewer	모델뷰어	Mods button
+Opens a separate window that shows the character and monster models…	켠 모드를 넣거나 빼고 캐릭터와 몬스터 모델을 보여 주는 별도 창을 엶.	Model Viewer help
+Restart required before changes take effect.	바뀐 내용은 재시작해야 적용됨.	Mods
+A changed engine feature, or a mod with game data switched on or off or moved…	엔진 기능 변경, 게임 데이터가 있는 모드를 켜고 끄거나 옮긴 것은 다음 실행부터.\n그림·파일만 있는 모드는 즉시.	Mods
+Discover Mods	모드 찾기	Mods button
+archives	압축	mod details
+No mod.ini: this mod changes no feature.	mod.ini 없음: 기능 변경 없음.	mod details
+named in mod.ini	mod.ini 지정	mod details
+Uses engine features (its mod.ini). Select the mod to see which.	엔진 기능 사용 (mod.ini). 모드를 고르면 표시.	mod list
+Chests and pickups: items	상자: 아이템	Randomizer option
+Chests and pickups: elements	상자: 엘리먼트	Randomizer option
+Element shops	속성 상점	Randomizer option
+Kill drops and steals: elements	드롭: 엘리먼트	Randomizer option
+Kill drops and steals: items	드롭: 아이템	Randomizer option
+Encounter groups	적 편성	Randomizer option
+Party screen (Tele-Porter) behaviour that differs from the game.	원작과 다른 파티 화면(텔레포터) 동작.	Engine feature Party swap
+Script ops a mod builds its own screens from…	모드 자체 화면용 스크립트 명령: 패널, 글, 그림, 타원, 목록, 고른 것을 읽는 커서. 필드 스크립트 FE C1~FE CB, FE CE, FE CF.	Engine feature
+Lets an NPC wear a model from somewhere else…	NPC에 다른 모델을 입힘: 플레이어 캐릭터, 다른 방의 모델, 모든 전투 모델. 필드 스크립트 FE D0 MODEL_SOURCE.	Engine feature Models from elsewhere
+Shuffles what chests, enemies and shops hold…	상자, 적, 상점의 내용(선택하면 인카운트와 시작 장비도)을 시드로 섞음. 세이브에는 남지 않아 언제든 켜고 끌 수 있음.	Engine feature Randomizer
+RDE's on-screen button picker for a code a script reads from the pad…	스크립트가 패드에서 읽는 코드용 RDE 화면 버튼 선택기: ○, ×, △로 열고, 격자에서 고른 버튼을 스크립트의 키 래치 검사가 읽음. 필드 스크립트 FE D1 BUTTON_PANEL, 검사 직전.	Engine feature Button panel

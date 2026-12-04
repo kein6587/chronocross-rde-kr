@@ -1,0 +1,9 @@
+# The hanging scroll in Radius' house (alu_a05i, room tiles x -32..31, y 96..175): a shot of the Korean writing.
+# The party starts by the door (world x 1024) with the camera on the right half of the room: put by the left wall
+# (beside the 正 plaque), the camera follows and shows the scroll whole.
+# ini Debug.Room=alu_a05i
+# ini Debug.ScriptSpeed=1
+0 mash until idle 30 3000
+- put -450 100
++90 screenshot scroll.png
++10 quit

@@ -1,0 +1,21 @@
+# The OpenCross settings window (Esc): one shot per tab. Tab names as the Korean patch shows them (Mods, Multiplayer
+# and Debug are opencross.ini section names too, so they stay English).
+# ini Debug.Room=alu_a03i
+# ini Debug.ScriptSpeed=4
+0 wait idle 3000
+- settings 일반
++30 screenshot set_general.png
+- settings 화면
++30 screenshot set_graphics.png
+- settings Mods
++30 screenshot set_mods.png
+- settings Cheats
++30 screenshot set_cheats.png
+- settings Multiplayer
++30 screenshot set_multiplayer.png
+- settings 갱신
++30 screenshot set_update.png
+- settings Debug
++30 screenshot set_debug.png
+- settings close
++10 quit

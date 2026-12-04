@@ -1,0 +1,30 @@
+# After a won battle: the results panel with the heal question (btlexit #18, #21, #23, #25) and the spoils line.
+# The party leader is hurt first so the heal question comes up; encounter 1 has four enemies (units 3-6), each left
+# at 1 HP so four weak hits win. The party cannot drop below 1 HP.
+# ini Debug.Room=alu_a03i
+# ini Debug.ScriptSpeed=4
+0 wait idle 3000
+- request battle 1
+- wait battle idle 3000
+- set invincible 1 0
+- set battle hp 0 30%
+- set battle hp 3 1
+- set battle hp 4 1
+- set battle hp 5 1
+- set battle hp 6 1
+- set hit 1
+- attack 0 0 3000
+- attack 0 0 3000
+- attack 0 0 3000
+- attack 0 0 3000
+- wait battle results 6000
++20 screenshot be_1.png
++60 screenshot be_2.png
++60 screenshot be_3.png
+- tap confirm
++40 screenshot be_4.png
+- tap confirm
++40 screenshot be_5.png
+- tap confirm
++40 screenshot be_6.png
++10 quit

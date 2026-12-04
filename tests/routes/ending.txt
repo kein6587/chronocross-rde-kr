@@ -1,0 +1,24 @@
+# The ending movies of disc 2 (movie row 2 = b28end_jp, row 0 = final_jp): shots of the Korean text.
+#   b28end: movie frames ~260 (stanza 1), ~500 (stanza 2), ~600 (a line fading in), ~810 (stanza 3, the signature)
+#   final : movie frames ~100 (a line fading in), ~150
+# ini Debug.Room=opa_b04f
+# ini Debug.ScriptSpeed=1
+# opa_b04f opens on a short talk: confirm through it. Both discs hold the room: with variable 0x42 (disc - 1) set, a
+# load of it starts disc 2, whose movie rows the requests then use
+0 mash until idle 30 6000
+- set var 42 1
+- load opa_b04f
+- mash until idle 30 6000
+- request movie 2
+- wait movie start 600
++1040 screenshot end_a.png
++960 screenshot end_b.png
++400 screenshot end_c.png
++840 screenshot end_d.png
+- wait movie end 9000
++30 request movie 0
+- wait movie start 600
++400 screenshot fin_a.png
++200 screenshot fin_b.png
+- wait movie end 6000
++10 quit

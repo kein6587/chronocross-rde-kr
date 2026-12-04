@@ -1,0 +1,66 @@
+{
+ "_comment": "tools/rd_kr.ps1: Korean RADICAL DREAMERS in the Japanese slot. Korean text from text/rd (shk-game-kr-translation, CC BY-NC-SA 4.0) goes into the JP column of translate.txt. RD's own Japanese mode draws the ROM's text and never reads that column, so the exe is patched: with the launcher's Language=5 (Japanese) RD runs its translated-text mode (the one English uses) but takes the text column, the menu strings and the subtitle image from the Japanese slot. Every other launcher language works as before.",
+ "dat_sha256": "282E12DF3F29346496E0D534CC6D708C49C85B7DCD4F8706A687E7527224344F",
+ "exe_sha256": "1D5E2B0393EAEBBB568379C0660F54B10607B6D495CAB6B6C7750180E99FAFEB",
+ "hero": "세르쥬",
+ "sheets": "text/rd",
+ "fixes": "text/rd_fix.json",
+ "column": "JP",
+ "legacy_config_keys": ["RDLangKR"],
+ "fonts": {
+  "ENFONT":  {"donor": "fonts/nanummyeongjo/NanumMyeongjo-ExtraBold.ttf", "scale": 0.92},
+  "ENFONTI": {"donor": "fonts/nanummyeongjo/NanumMyeongjo-ExtraBold.ttf", "scale": 0.92, "italic_deg": 10},
+  "ENFONTN": {"donor": "fonts/nanummyeongjo/NanumMyeongjo-ExtraBold.ttf", "scale": 0.80}
+ },
+ "centre": {"font": "ENFONT", "rows": ["0x000092"],
+            "_comment": "rows whose lines are centred with leading blanks: the Korean lines get the blanks that put their middle where the English line's middle is (advances of the built font)"},
+ "title": {"entry": "nusumenai_JP.png", "canvas": "nusumenai_EN.png", "like": "nusumenai_JP.png", "text": "훔칠 수 없는 보석",
+           "font_file": "fonts/nanummyeongjo/NanumMyeongjo-ExtraBold.ttf", "height": 0.92, "color": [223, 223, 231]},
+ "exe": [
+  {"at": "DF92", "hex": "A330B06100", "to": "E8696D1900",
+   "note": "0040EB92 (settings applied): mov [0061B030],eax -> call 005A5900. 0061B030 is the language of RD's front end (text renderer, fonts, layout); 0060EBA8 is the launcher's language (config.ini Language)"},
+  {"at": "F634", "hex": "A330B06100", "to": "E8C7561900", "note": "00410234 (config.ini read): the same store -> call 005A5900"},
+  {"at": "1A4D00", "hex": "00000000000000000000000000000000000000", "to": "83F8057508832530B0610000C3A330B06100C3",
+   "note": "005A5900, in the unused end of .text: cmp eax,5 / jne +8 / and dword [0061B030],0 / ret / mov [0061B030],eax / ret. Launcher language 5 (Japanese) = front end 0, the translated-text mode; any other language is stored as it was"},
+  {"at": "248", "hex": "EB481A00", "to": "004A1A00", "note": ".text VirtualSize 1A48EB -> 1A4A00 (its raw size), so the code above is inside the section"},
+
+  {"at": "1DE20", "hex": "8B80C0130000", "to": "A1A8EB600090", "note": "0041EA20: translate.txt column name kLangNames[front end] -> [launcher language] (mov eax,[0060EBA8])"},
+  {"at": "21410", "hex": "8B80C0130000", "to": "A1A8EB600090", "note": "00422010: the same for the second text map"},
+  {"at": "1E163", "hex": "8B80C0130000", "to": "A1A8EB600090", "note": "0041ED63: subtitle image nusumenai_<language>.png by the launcher language"},
+
+  {"at": "1CBD3", "hex": "6B91C013000064", "to": "6B15A8EB600064", "note": "0041D7D3: menu string table, 100 bytes a language: index by the launcher language (imul edx,[0060EBA8],64h)"},
+  {"at": "225EC", "hex": "6B91C013000064", "to": "6B15A8EB600064", "note": "004231EC (End Game)"},
+  {"at": "22674", "hex": "6B91C013000064", "to": "6B15A8EB600064", "note": "00423274 (Press / to end)"},
+  {"at": "22724", "hex": "6B81C013000064", "to": "6B05A8EB600064", "note": "00423324 (New Game)"},
+  {"at": "2277B", "hex": "6B81C013000064", "to": "6B05A8EB600064", "note": "0042337B (Continue)"},
+  {"at": "2286C", "hex": "6B91C013000064", "to": "6B15A8EB600064", "note": "0042346C"},
+  {"at": "228F0", "hex": "6B91C013000064", "to": "6B15A8EB600064", "note": "004234F0"},
+  {"at": "22971", "hex": "6B81C013000064", "to": "6B05A8EB600064", "note": "00423571 (Surround)"},
+  {"at": "2359C", "hex": "6BB0C013000064", "to": "6B35A8EB600064", "note": "0042419C (Enter a name)"},
+
+  {"at": "23278", "hex": "8B81C0130000", "to": "A1A8EB600090", "note": "00423E78 (name entry): the string index by the launcher language..."},
+  {"at": "23281", "hex": "754F", "to": "EB4F", "note": "...and always the table branch (the other one is the Japanese kana page names)"},
+  {"at": "2337B", "hex": "8B81C0130000", "to": "A1A8EB600090", "note": "00423F7B (name entry, Press / to confirm)"},
+  {"at": "23392", "hex": "751E", "to": "EB1E"},
+  {"at": "23468", "hex": "8B81C0130000", "to": "A1A8EB600090", "note": "00424068 (name entry, Press / to confirm)"},
+  {"at": "23471", "hex": "757D", "to": "EB7D"},
+
+  {"at": "1D70D", "hex": "750C", "to": "EB0C", "note": "0041E30D: the small-screen font divisor stays 2 (Japanese has its own for JPFONT, which is not used)"},
+  {"at": "D6F65", "hex": "A1A8EB6000", "to": "A130B06100", "note": "004D7B65: key-cap sheet keyboard_<language>.png by the front end's language (the US one, not the JIS one)"},
+  {"at": "D76F9", "hex": "A1A8EB6000", "to": "A130B06100", "note": "004D82F9: where the Space icon goes in Press / to end: the English layout, which the Korean lines below follow"},
+  {"at": "D7DAF", "hex": "A1A8EB6000", "to": "A130B06100", "note": "004D89AF: the same for the START icon"},
+  {"at": "D8558", "hex": "A1A8EB6000", "to": "A130B06100", "note": "004D9158: start-up control guides userguide/rdsteampad_<language>.png, rdsteamkey_<language>.png: the English ones (the Japanese ones are Japanese pictures in hd.dat)"},
+
+  {"at": "1C9BC4", "utf16": "ステレオ", "to": "스테레오", "slot": 100, "note": "from here: the Japanese slots of the menu string tables"},
+  {"at": "1C9E1C", "utf16": "   /   で終了します", "to": "               /      로 끝내기", "slot": 100,
+   "note": "the game draws the START / Space icons where the English line (Press      /      to end) has its gaps: 9 spaces stand for Press (GenevaNrw: 9 x 507 = 4563, Press = 4571 units), so / and the words after the icons stay where English has them"},
+  {"at": "1CA074", "utf16": "ワイド", "to": "서라운드", "slot": 100},
+  {"at": "1CA2CC", "utf16": "ゲームを終了", "to": "게임 종료", "slot": 100},
+  {"at": "1CA524", "utf16": "そのまま続ける", "to": "이어서 하기", "slot": 100},
+  {"at": "1CA77C", "utf16": "最初から始める", "to": "처음부터", "slot": 100},
+  {"at": "1CA9D4", "utf16": "ＥＭＰＴＹ", "to": "데이터 없음", "slot": 100},
+  {"at": "1CAC2C", "utf16": "モノラル", "to": "모노", "slot": 100},
+  {"at": "1CB544", "utf16": "スタートボタンで決定", "to": "               /      로 결정", "slot": 100, "note": "spaced like Press / to end above"},
+  {"at": "1CB8B4", "utf16": "名前を入力して下さい", "to": "이름 입력", "slot": 100}
+ ]
+}

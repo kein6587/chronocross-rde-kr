@@ -1,0 +1,327 @@
+# tests\installer_check.ps1: the packaged installer, run on a made-up game folder and never on the game.
+#   powershell -ExecutionPolicy Bypass -File tests\installer_check.ps1 [-Package dist\ChronoCrossKorean]
+#       [-From <earlier package folder>] [-Movies [-GameDir <game folder>]] [-Keep]
+#
+# The made-up game folder (%TEMP%\ChronoCrossKorean_installer_check\game) gets the game's original lang.dat, font.dat,
+# radicaldreamers.dat and RADICALDREAMERS.exe from backup\, a second copy of that exe standing for opencross.exe (so the
+# installer goes through its OpenCross steps: the mod folder, opencross.ini, the movies), and a launcher config.ini of
+# its own. The installer that runs is a copy with one line changed: where it asks Windows for the Documents folder it
+# gets the made-up one, so the player's own launcher settings stay as they are.
+#
+# Checked (by the files and their hashes, not by what the installer prints):
+#   install -NoMovie   every data file is the package's, the originals are kept, the mod folder is complete,
+#                      config.ini and opencross.ini are set; a second install rewrites nothing
+#   the movie step     without the game's bink2w32.dll and movie.dat, with a movie.dat that is a ZIP of other files and
+#                      with one that is no ZIP at all: skipped, no movie and no temporary file left behind
+#   uninstall          every original is back, the mod and backup folders are gone, the settings are as before
+#   -From <package>    that earlier package is installed first and this one over it (an update): its movies are kept
+#   -Movies            (several minutes; needs the game for data\movie.dat and bink2w32.dll) the movies are made, kept
+#                      by a second install, and made again, the same pictures and sound, when one is deleted
+param([string]$Package = '', [string]$From = '', [string]$GameDir = '', [switch]$Movies, [switch]$Keep)
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+$root = Split-Path -Parent $PSScriptRoot
+if (-not $Package) { $Package = Join-Path $root 'dist\ChronoCrossKorean' }
+$Package = (Resolve-Path -LiteralPath $Package).Path
+if ($From) { $From = (Resolve-Path -LiteralPath $From).Path }
+$GameName = 'CHRONO CROSS  THE RADICAL DREAMERS EDITION'
+$ModName = 'ChronoCrossKorean'
+$work = Join-Path ([IO.Path]::GetTempPath()) 'ChronoCrossKorean_installer_check'
+$game = Join-Path $work 'game'
+$docs = Join-Path $work 'docs'
+$config = Join-Path $docs "My Games\$GameName\Steam\1\config.ini"
+$mod = Join-Path $game "mods\$ModName"
+$bak = Join-Path $game "${ModName}_backup"
+$movieWork = Join-Path ([IO.Path]::GetTempPath()) 'ChronoCrossKorean_movie'
+$Ascii = [Text.Encoding]::ASCII
+$script:passed = 0; $script:failed = 0
+
+function Sha([string]$p) { (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToUpper() }
+function Section([string]$t) { Write-Host ''; Write-Host "== $t" -ForegroundColor Cyan }
+function Check([string]$what, [bool]$ok) {
+    if ($ok) { $script:passed++; Write-Host "  ok    $what" }
+    else { $script:failed++; Write-Host "  FAIL  $what" -ForegroundColor Red }
+}
+function Read-Json([string]$p) { Get-Content -LiteralPath $p -Raw -Encoding UTF8 | ConvertFrom-Json }
+function Stamp([string]$p) { if (Test-Path -LiteralPath $p) { (Get-Item -LiteralPath $p).LastWriteTimeUtc.Ticks } else { 0 } }
+function Get-Mp4 { @(Get-ChildItem -LiteralPath $mod -Filter '*.mp4' -ErrorAction SilentlyContinue) }
+
+# SHA-256 of an mp4 apart from the times it was written at. Media Foundation stamps the creation and modification time
+# into mvhd, tkhd and mdhd, so the same movie made twice differs in those few bytes and in nothing else.
+function Get-BE32([byte[]]$b, [long]$o) { ([long]$b[$o] -shl 24) -bor ([long]$b[$o + 1] -shl 16) -bor ([long]$b[$o + 2] -shl 8) -bor [long]$b[$o + 3] }
+function Clear-Mp4Times([byte[]]$b, [long]$from, [long]$to) {
+    $pos = $from
+    while ($pos + 8 -le $to) {
+        $size = Get-BE32 $b $pos
+        $type = $Ascii.GetString($b, $pos + 4, 4)
+        if ($size -lt 8 -or $pos + $size -gt $to) { throw "mp4: a $type box of $size bytes does not fit" }
+        if ($type -eq 'trak' -or $type -eq 'mdia') { Clear-Mp4Times $b ($pos + 8) ($pos + $size) }
+        elseif ($type -eq 'mvhd' -or $type -eq 'tkhd' -or $type -eq 'mdhd') {
+            # version (1 byte), flags (3), then the two times: 4 bytes each, 8 each in version 1
+            $n = if ($b[$pos + 8] -eq 1) { 16 } else { 8 }
+            [Array]::Clear($b, $pos + 12, $n)
+            $script:mp4Times++
+        }
+        $pos += $size
+    }
+}
+function Get-MovieSha([string]$p) {
+    $fs = [IO.File]::OpenRead($p)
+    $sha = New-Object Security.Cryptography.SHA256CryptoServiceProvider
+    try {
+        $len = $fs.Length; $pos = [long]0; $moov = 0; $script:mp4Times = 0
+        $head = New-Object byte[] 16; $buf = New-Object byte[] 1048576
+        while ($pos -lt $len) {
+            $fs.Position = $pos
+            if ($fs.Read($head, 0, 16) -lt 8) { throw "not an mp4: $p" }
+            $size = Get-BE32 $head 0
+            $type = $Ascii.GetString($head, 4, 4)
+            if ($size -eq 1) { $size = ((Get-BE32 $head 8) -shl 32) -bor (Get-BE32 $head 12) } elseif ($size -eq 0) { $size = $len - $pos }
+            if ($size -lt 8 -or $pos + $size -gt $len) { throw "not an mp4: $p (a $type box of $size bytes at $pos)" }
+            $fs.Position = $pos
+            if ($type -eq 'moov') {
+                $m = New-Object byte[] $size
+                $got = 0; while ($got -lt $size) { $n = $fs.Read($m, $got, $size - $got); if ($n -le 0) { throw "cannot read $p" }; $got += $n }
+                Clear-Mp4Times $m 8 $size
+                [void]$sha.TransformBlock($m, 0, $m.Length, $null, 0)
+                $moov++
+            } else {
+                $left = $size
+                while ($left -gt 0) {
+                    $n = $fs.Read($buf, 0, [int][Math]::Min([long]$buf.Length, $left))
+                    if ($n -le 0) { throw "cannot read $p" }
+                    [void]$sha.TransformBlock($buf, 0, $n, $null, 0)
+                    $left -= $n
+                }
+            }
+            $pos += $size
+        }
+        # one movie header, and a header with its times in the movie and in each track (picture, sound)
+        if ($moov -ne 1 -or $script:mp4Times -lt 3) { throw "not the mp4 expected: $p ($moov moov, $($script:mp4Times) headers with times)" }
+        [void]$sha.TransformFinalBlock($buf, 0, 0)
+        return ([BitConverter]::ToString($sha.Hash) -replace '-', '')
+    } finally { $fs.Dispose(); $sha.Dispose() }
+}
+
+# a copy of a package's installer that looks for the launcher's config.ini under $docs
+function New-Installer([string]$pkg, [string]$name) {
+    $dir = Join-Path $work $name
+    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    Copy-Item -LiteralPath (Join-Path $pkg 'payload') -Destination $dir -Recurse
+    $text = [IO.File]::ReadAllText((Join-Path $pkg 'installer.ps1'), [Text.Encoding]::UTF8)
+    $ask = "[Environment]::GetFolderPath('MyDocuments')"
+    if (([regex]::Matches($text, [regex]::Escape($ask))).Count -ne 1) { throw "$pkg\installer.ps1: expected one place that asks for the Documents folder" }
+    [IO.File]::WriteAllText((Join-Path $dir 'installer.ps1'), $text.Replace($ask, "'" + $docs + "'"), (New-Object Text.UTF8Encoding($true)))
+    return $dir
+}
+
+function Invoke-Installer([string]$dir, [string]$mode, [string[]]$more = @()) {
+    $a = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $dir 'installer.ps1'), $mode, '-GameDir', $game) + $more
+    $out = & powershell.exe @a
+    $code = $LASTEXITCODE
+    foreach ($l in @($out)) { Write-Host "    | $l" -ForegroundColor DarkGray }
+    return $code
+}
+
+function Find-Game {
+    if ($GameDir) { return $GameDir }
+    $cands = New-Object System.Collections.Generic.List[string]
+    try {
+        $steam = (Get-ItemProperty -Path 'HKCU:\Software\Valve\Steam' -ErrorAction Stop).SteamPath -replace '/', '\'
+        $cands.Add((Join-Path $steam "steamapps\common\$GameName"))
+        $vdf = Join-Path $steam 'steamapps\libraryfolders.vdf'
+        if (Test-Path -LiteralPath $vdf) {
+            foreach ($m in [regex]::Matches((Get-Content -LiteralPath $vdf -Raw), '"path"\s+"([^"]+)"')) {
+                $cands.Add((Join-Path ($m.Groups[1].Value -replace '\\\\', '\') "steamapps\common\$GameName"))
+            }
+        }
+    } catch { }
+    $cands.Add("C:\Program Files (x86)\Steam\steamapps\common\$GameName")
+    foreach ($c in $cands) { if (Test-Path -LiteralPath (Join-Path $c 'data\movie.dat')) { return $c } }
+    return ''
+}
+
+# the files a package's installer leaves in the game folder
+function Test-Installed($man, $rd, [string]$label) {
+    foreach ($n in 'lang.dat', 'font.dat', 'radicaldreamers.dat') {
+        Check "$label data\$n is the package's" ((Sha (Join-Path $game "data\$n")) -eq $man.files.$n.sha256)
+        Check "$label the original $n is kept" ((Test-Path -LiteralPath (Join-Path $bak "data\$n")) -and (Sha (Join-Path $bak "data\$n")) -eq $orig[$n])
+    }
+    Check "$label RADICALDREAMERS.exe is the exe the package describes" ((Sha (Join-Path $game 'RADICALDREAMERS.exe')) -eq $rd.patched_sha256)
+    Check "$label the original RADICALDREAMERS.exe is kept" ((Test-Path -LiteralPath (Join-Path $bak 'RADICALDREAMERS.exe')) -and (Sha (Join-Path $bak 'RADICALDREAMERS.exe')) -eq $orig['RADICALDREAMERS.exe'])
+    $bad = @()
+    foreach ($n in $man.files.PSObject.Properties.Name) {
+        $p = Join-Path $mod $n
+        if (@($man.data_only) -contains $n) { if (Test-Path -LiteralPath $p) { $bad += "$n (must not be in the mod)" } }
+        elseif (-not (Test-Path -LiteralPath $p) -or (Sha $p) -ne $man.files.$n.sha256) { $bad += $n }
+    }
+    Check "$label the mod folder has the package's files$(if ($bad) { ': not ' + ($bad -join ', ') })" ($bad.Count -eq 0)
+    $c = [IO.File]::ReadAllText($config)
+    Check "$label config.ini: Language=5, the other lines as they were" ($c -match '(?m)^Language=5\r?$' -and $c -match '(?m)^Voice=5\r?$' -and $c -match '(?m)^WindowMode=0\r?$')
+    $i = [IO.File]::ReadAllText((Join-Path $game 'opencross.ini'))
+    Check "$label opencross.ini: Language=jp and the mod switched on" ($i -match '(?m)^Language=jp\r?$' -and $i -match "(?m)^$ModName=1,all\r?$")
+    Check "$label state.json says version $($man.version)" ((Read-Json (Join-Path $bak 'state.json')).version -eq $man.version)
+}
+
+function Test-NoLeftovers([string]$label) {
+    Check "$label no unfinished movie (*.tmp.mp4) in the mod folder" (@(Get-ChildItem -LiteralPath $mod -Filter '*.tmp.mp4' -ErrorAction SilentlyContinue).Count -eq 0)
+    Check "$label the temporary movie folder is gone" (-not (Test-Path -LiteralPath $movieWork))
+}
+
+function New-Zip([string]$path, [string]$member) {
+    if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force }
+    $z = [IO.Compression.ZipFile]::Open($path, 'Create')
+    try {
+        $e = $z.CreateEntry($member, [IO.Compression.CompressionLevel]::NoCompression)
+        $o = $e.Open(); try { $b = $Ascii.GetBytes('not a movie'); $o.Write($b, 0, $b.Length) } finally { $o.Dispose() }
+    } finally { $z.Dispose() }
+}
+
+# ---------------------------------------------------------------- the made-up game folder
+$man = Read-Json (Join-Path $Package 'payload\manifest.json')
+$rd = Read-Json (Join-Path $Package 'payload\rd_exe_patch.json')
+$orig = @{}
+foreach ($n in 'lang.dat', 'font.dat', 'radicaldreamers.dat', 'RADICALDREAMERS.exe') {
+    $p = Join-Path $root "backup\$n"
+    if (-not (Test-Path -LiteralPath $p)) { throw "backup\$n is missing: the game's original files are needed (tools\setup.py, tools\rd_kr.ps1)" }
+    $orig[$n] = Sha $p
+    $known = if ($n -eq 'RADICALDREAMERS.exe') { @($rd.original_sha256) } else { @($man.game_originals.$n) }
+    if ($known -notcontains $orig[$n]) { throw "backup\$n is not the original the package was made for" }
+}
+if (Get-Process -Name CHRONOCROSS, CHRONOCROSS_LAUNCHER, RADICALDREAMERS, opencross -ErrorAction SilentlyContinue) { throw 'close the game first: the installer does not run while it is open' }
+if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force }
+New-Item -ItemType Directory -Force -Path (Join-Path $game 'data') | Out-Null
+foreach ($n in 'lang.dat', 'font.dat', 'radicaldreamers.dat') { Copy-Item -LiteralPath (Join-Path $root "backup\$n") -Destination (Join-Path $game "data\$n") }
+Copy-Item -LiteralPath (Join-Path $root 'backup\RADICALDREAMERS.exe') -Destination (Join-Path $game 'RADICALDREAMERS.exe')
+Copy-Item -LiteralPath (Join-Path $root 'backup\RADICALDREAMERS.exe') -Destination (Join-Path $game 'opencross.exe')
+[IO.File]::WriteAllText((Join-Path $game 'opencross.ini'), "[Game]`r`nLanguage=en`r`n", $Ascii)
+New-Item -ItemType Directory -Force -Path (Split-Path -Parent $config) | Out-Null
+$config0 = "Language=1`r`nVoice=5`r`nRDLangKR=0`r`nWindowMode=0`r`n"
+[IO.File]::WriteAllText($config, $config0, $Ascii)
+$standIn = Sha (Join-Path $game 'opencross.exe')
+Write-Host "package: $Package (version $($man.version))"
+Write-Host "game folder for the test: $game"
+$new = New-Installer $Package 'new'
+
+# ---------------------------------------------------------------- an earlier package first
+$keptMovies = @{}
+if ($From) {
+    $manOld = Read-Json (Join-Path $From 'payload\manifest.json')
+    $rdOld = Read-Json (Join-Path $From 'payload\rd_exe_patch.json')
+    Section "install the earlier package ($($manOld.version))"
+    $old = New-Installer $From 'old'
+    Check 'the installer ends with 0' ((Invoke-Installer $old 'install') -eq 0)
+    Test-Installed $manOld $rdOld "[$($manOld.version)]"
+    foreach ($f in Get-Mp4) { $keptMovies[$f.Name] = Sha $f.FullName }
+    Write-Host "  movies of the earlier package in the mod folder: $($keptMovies.Count)"
+}
+
+# ---------------------------------------------------------------- install, and install again
+Section "install -NoMovie ($($man.version))$(if ($From) { ' over it' })"
+Check 'the installer ends with 0' ((Invoke-Installer $new 'install' @('-NoMovie')) -eq 0)
+Test-Installed $man $rd "[$($man.version)]"
+Check 'config.ini: no RDLangKR line (0.1.3 - 0.1.4 used it)' (-not ([IO.File]::ReadAllText($config) -match '(?m)^RDLangKR='))
+if ($From) {
+    $same = $true
+    foreach ($k in $keptMovies.Keys) { $p = Join-Path $mod $k; if (-not (Test-Path -LiteralPath $p) -or (Sha $p) -ne $keptMovies[$k]) { $same = $false } }
+    Check "the earlier package's movies are kept as they are ($($keptMovies.Count))" ($same -and (Get-Mp4).Count -eq $keptMovies.Count)
+} else {
+    Check 'no movie was made (-NoMovie)' ((Get-Mp4).Count -eq 0)
+    Check 'no movie log' (-not (Test-Path -LiteralPath (Join-Path $bak 'movie_log.txt')))
+}
+
+Section 'install again'
+$watch = @('data\lang.dat', 'data\font.dat', 'data\radicaldreamers.dat', 'RADICALDREAMERS.exe', 'opencross.exe') | ForEach-Object { Join-Path $game $_ }
+$watch += @(Get-ChildItem -LiteralPath $mod -File | ForEach-Object { $_.FullName })
+$before = @{}; foreach ($p in $watch) { $before[$p] = Stamp $p }
+Check 'the installer ends with 0' ((Invoke-Installer $new 'install' @('-NoMovie')) -eq 0)
+$touched = @($watch | Where-Object { (Stamp $_) -ne $before[$_] } | ForEach-Object { $_.Substring($game.Length + 1) })
+Check "no file is written a second time$(if ($touched) { ': ' + ($touched -join ', ') })" ($touched.Count -eq 0)
+Test-Installed $man $rd '[again]'
+
+# ---------------------------------------------------------------- the movie step when the movies cannot be made
+Get-Mp4 | Remove-Item -Force
+Section 'the movie step: no bink2w32.dll and no data\movie.dat in the game folder'
+Check 'the installer ends with 0' ((Invoke-Installer $new 'install') -eq 0)
+Check 'no movie' ((Get-Mp4).Count -eq 0)
+Test-NoLeftovers ''
+Test-Installed $man $rd '[still]'
+
+[IO.File]::WriteAllBytes((Join-Path $game 'bink2w32.dll'), [byte[]](1, 2, 3, 4))
+foreach ($case in @(@('a ZIP of other files', 'zip'), @('not a ZIP', 'raw'))) {
+    Section "the movie step: data\movie.dat is $($case[0])"
+    $dat = Join-Path $game 'data\movie.dat'
+    if ($case[1] -eq 'zip') { New-Zip $dat 'other.bk2' } else { [IO.File]::WriteAllBytes($dat, (New-Object byte[] 4096)) }
+    $log = Join-Path $bak 'movie_log.txt'
+    if (Test-Path -LiteralPath $log) { Remove-Item -LiteralPath $log -Force }
+    Check 'the installer ends with 0' ((Invoke-Installer $new 'install') -eq 0)
+    Check 'no movie' ((Get-Mp4).Count -eq 0)
+    Test-NoLeftovers ''
+    $why = @(if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log -Encoding UTF8 | Where-Object { $_ -like '!!*' } })
+    Check "the log says why: $($why -join ' / ')" ($why.Count -gt 0)
+    $st = Read-Json (Join-Path $bak 'state.json')
+    Check 'state.json lists no movie as made' (-not $st.movies -or @($st.movies.PSObject.Properties).Count -eq 0)
+}
+Remove-Item -LiteralPath (Join-Path $game 'data\movie.dat'), (Join-Path $game 'bink2w32.dll') -Force
+
+# ---------------------------------------------------------------- the movies for real
+if ($Movies) {
+    $real = Find-Game
+    if (-not $real -or -not (Test-Path -LiteralPath (Join-Path $real 'bink2w32.dll'))) { throw '-Movies needs the game (data\movie.dat, bink2w32.dll): pass -GameDir <game folder>' }
+    Section "the movies, from $real\data\movie.dat"
+    Copy-Item -LiteralPath (Join-Path $real 'bink2w32.dll') -Destination (Join-Path $game 'bink2w32.dll')
+    Copy-Item -LiteralPath (Join-Path $real 'data\movie.dat') -Destination (Join-Path $game 'data\movie.dat')
+    $t0 = Get-Date
+    Check 'the installer ends with 0' ((Invoke-Installer $new 'install') -eq 0)
+    Write-Host ("  took {0:F0} s" -f ((Get-Date) - $t0).TotalSeconds)
+    $names = @($man.movies.names | ForEach-Object { "${_}_jp.mp4" })
+    Check "the mod folder has $($names -join ', ')" (@($names | Where-Object { -not (Test-Path -LiteralPath (Join-Path $mod $_)) }).Count -eq 0 -and (Get-Mp4).Count -eq $names.Count)
+    Test-NoLeftovers ''
+    $st = Read-Json (Join-Path $bak 'state.json')
+    $made = @{}; $ok = $true
+    foreach ($n in $names) {
+        $p = Join-Path $mod $n
+        if (-not (Test-Path -LiteralPath $p)) { $ok = $false; continue }
+        $made[$n] = Get-MovieSha $p
+        if ($st.movies.$n -ne "$($man.movies.key):$(Sha $p)") { $ok = $false }
+        # (not a check: build\movie_install is there only after tools\movie_kr.ps1 -AsInstalled, which compares every
+        # frame with the build's, and may be older than the package)
+        $ref = Join-Path $root "build\movie_install\$n"
+        if (Test-Path -LiteralPath $ref) { Write-Host ("  {0}: {1:F1} MB, {2} build\movie_install\{0}" -f $n, ((Get-Item -LiteralPath $p).Length / 1e6), $(if ((Get-MovieSha $ref) -eq $made[$n]) { 'the same pictures and sound as' } else { 'NOT the pictures and sound of' })) }
+    }
+    Check 'state.json lists each movie with the key of the files it was made from and its hash' $ok
+    Test-Installed $man $rd '[movies]'
+
+    Section 'install again: the movies are kept'
+    $before = @{}; foreach ($n in $names) { $before[$n] = Stamp (Join-Path $mod $n) }
+    Check 'the installer ends with 0' ((Invoke-Installer $new 'install') -eq 0)
+    Check 'no movie is made a second time' (@($names | Where-Object { (Stamp (Join-Path $mod $_)) -ne $before[$_] }).Count -eq 0)
+
+    $last = $names[$names.Count - 1]
+    Section "install again without $last"
+    Remove-Item -LiteralPath (Join-Path $mod $last) -Force
+    Check 'the installer ends with 0' ((Invoke-Installer $new 'install') -eq 0)
+    Check "$last is made again: the same pictures and sound" ((Test-Path -LiteralPath (Join-Path $mod $last)) -and (Get-MovieSha (Join-Path $mod $last)) -eq $made[$last])
+    $st = Read-Json (Join-Path $bak 'state.json')
+    Check "state.json has the hash of the new $last" ((Test-Path -LiteralPath (Join-Path $mod $last)) -and $st.movies.$last -eq "$($man.movies.key):$(Sha (Join-Path $mod $last))")
+    Check 'the other movies are not touched' (@($names | Where-Object { $_ -ne $last -and (Stamp (Join-Path $mod $_)) -ne $before[$_] }).Count -eq 0)
+    Test-NoLeftovers ''
+}
+
+# ---------------------------------------------------------------- uninstall
+Section 'uninstall'
+Check 'the installer ends with 0' ((Invoke-Installer $new 'uninstall') -eq 0)
+foreach ($n in 'lang.dat', 'font.dat', 'radicaldreamers.dat') { Check "data\$n is the original" ((Sha (Join-Path $game "data\$n")) -eq $orig[$n]) }
+Check 'RADICALDREAMERS.exe is the original' ((Sha (Join-Path $game 'RADICALDREAMERS.exe')) -eq $orig['RADICALDREAMERS.exe'])
+Check 'the file standing for opencross.exe is as it was' ((Sha (Join-Path $game 'opencross.exe')) -eq $standIn)
+Check 'the mod folder is gone' (-not (Test-Path -LiteralPath $mod))
+Check 'the backup folder is gone' (-not (Test-Path -LiteralPath $bak))
+$c = [IO.File]::ReadAllText($config)
+Check 'config.ini: Language=1 again, the other lines as they were' ($c -match '(?m)^Language=1\r?$' -and $c -match '(?m)^Voice=5\r?$' -and $c -match '(?m)^WindowMode=0\r?$' -and -not ($c -match '(?m)^RDLangKR='))
+$i = [IO.File]::ReadAllText((Join-Path $game 'opencross.ini'))
+Check 'opencross.ini: Language=en again, no line for the mod' ($i -match '(?m)^Language=en\r?$' -and -not ($i -match "(?m)^$ModName="))
+
+Write-Host ''
+Write-Host ("{0} checks passed, {1} failed" -f $script:passed, $script:failed) -ForegroundColor $(if ($script:failed) { 'Red' } else { 'Green' })
+if ($Keep) { Write-Host "kept: $work" } else { Remove-Item -LiteralPath $work -Recurse -Force }
+if ($script:failed) { exit 1 }

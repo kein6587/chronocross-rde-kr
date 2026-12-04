@@ -1,0 +1,26 @@
+en	ko	where
+~ on the keyboard or LB + RB on a controller	키보드 ~ 또는 패드 LB + RB	guide overlay (imgui_guide.cpp)
+Guides cannot be loaded: they need Steam running…	가이드를 못 읽음: Steam 실행이나 Microsoft Edge WebView2 런타임 필요.	General > Guide Overlay
+Guide Overlay	가이드	General > Quality of life
+Shows a GameFAQs guide over the game…	게임 위에 GameFAQs 가이드를 띄우고, 열린 동안 게임은 멈춤. 아래에서 가이드를 고른 뒤 키보드 ~ 또는 패드 LB + RB로 열고 닫음.	help
+The guide the overlay shows…	표시할 가이드. 가이드를 껐다 켜면 목록을 다시 읽음.	Guide help
+Loading the guide list...	목록 읽는 중...	Guide
+No guides listed	가이드 없음	Guide
+Pick a guide	고르세요	Guide
+, updated 	, 갱신 	Guide list
+GameFAQs is checking this computer…	GameFAQs가 이 PC를 확인 중: 열린 창에서 확인을 끝내세요.	Guide
+Guide list: 	목록: 	Guide
+Loading the guide (page 	가이드 읽는 중 (	Guide
+ of 	/	Guide
+The guide could not be loaded: 	가이드를 못 읽음: 	Guide
+Ready: press 	준비됨: 	Guide
+ to read it.	 로 읽기.	Guide
+Open on GameFAQs	GameFAQs 열기	overlay
+No contents (use Search)	목차 없음 (검색)	overlay
+Search (Enter = next)	검색(Enter=다음)	overlay
+Guide###guide_overlay	가이드###go	overlay window
+No guide picked yet…	가이드 없음: 설정(Esc) > 일반 > 편의 기능에서 고르세요.	overlay
+Loading the guide (page %d of %d)...	가이드 읽는 중 (%d/%d)...	overlay
+The guide could not be loaded: %s	가이드를 못 읽음: %s	overlay
+Try again	재시도	overlay
+Loading the guide...	읽는 중...	overlay

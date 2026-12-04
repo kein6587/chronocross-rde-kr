@@ -1,0 +1,74 @@
+en	ko	where
+Radical Dreamers Edition set	RDE 기능	Cheats section (cheats.cpp)
+No encounters	조우 회피	Cheats
+RDE's "encounters off" (F3…	RDE의 인카운트 회피 (F3 또는 왼쪽 스틱 클릭): 일반 필드 전투(A3 / C9)는 싸우지 않고 이긴 것으로 처리. 이야기 전투, 강제 전투, RDE가 남기는 전투(Table A)는 그대로. 실행 때마다 꺼진 채 시작.	help
+Battle boost	전투강화	Cheats
+RDE's battle boost (F4…	RDE의 전투 강화 (F4 또는 오른쪽 스틱 클릭): 파티가 받는 공격은 피해 없음(미스, 회복은 작동), 아무도 안 쓰러지고 맞으면 나쁜 상태 이상 해제, 엘리먼트 게이지 가득. HP·스태미나는 안 채움. 실행 때마다 꺼진 채 시작.	help
+Auto battle	자동	Cheats
+RDE's auto-battle (F5…	RDE의 자동 전투 (F5 또는 두 스틱 동시 클릭): 준비된 멤버가 기억한 대상(없으면 첫 생존 적)을 Auto 규칙으로 공격. 방어, 도주, 엘리먼트는 안 씀. 결과 화면은 기다림.	help
+God mode	무적	Cheats
+Hits on the party do no damage (heals still work), a knocked-out member…	파티가 받는 공격은 피해 없음(회복은 작동), 쓰러진 멤버는 HP 가득 부활, 나쁜 상태 이상은 풀림. Debug 탭의 파티 무적도 그대로 작동.	help
+The party's stamina never runs down in battle.	전투 중 스태미나가 줄지 않음.	Max stamina help
+Free elements	무료 시전	Cheats
+Casting an element costs no gauge level…	엘리먼트 시전에 게이지가 안 들고, 같은 칸 재시전 가능, 소모품도 그대로.	help
+Summon any time	상시 소환	Cheats
+A summon can be cast whatever colours the field effect shows…	필드 이펙트 색과 상관없이 소환 가능(모두 그 색일 필요 없음). 별은 여전히 필요하고 소모됨(무료 시전이면 별 유지).	help
+More than one summon	소환 여러 번	Cheats
+A summon can be placed once per copy you own…	소환은 가진 수만큼 놓을 수 있고 시전하면 그 전투에서 소모. 켜면 그리드에 놓아도 재고에 남아 다시 놓을 수 있고(다른 칸, 장비 가능한 다른 캐릭터), 전투에서 별이 남는 동안 다시 시전 가능.	help
+100% hit	필중	Cheats
+Every weapon attack of the party hits.	무기 공격이 모두 명중.	help
+Always loot	레어 100%	Cheats
+Every enemy drops its rare drop (else the common one)…	모든 적이 레어(없으면 일반) 드롭, 훔치기는 항상 레어.	help
+Enemy colours	적의 색	Cheats
+Shows each enemy's innate colour as an icon beside its name…	대상 창의 적 이름 옆에 선천 색 아이콘 표시: 안 함, 처치한 적만(도감 기준), 항상. 엘리먼트 기호 설정과 무관.	help
+Defeated	처치	Enemy colours, HP bars
+Always	항상	Enemy colours, HP bars, Rare loot, chat
+Max stat growth	최대 성장	Cheats
+Every won battle grants each member the full stat gain…	이길 때마다 멤버가 그 별의 최대 능력치 상승을 얻고, 지금까지의 별 상승에 못 미치는 능력치는 보통 수준까지 올림.	help
+Growth for everyone	전원 성장	Cheats
+Every won battle also grows the stats of every recruited character…	이길 때마다 파티 밖의 동료와 쓰러진 멤버도 싸운 멤버처럼 성장 (최대 성장과 함께면 한 번에 모두 별의 최대치). 쓰러진 멤버도 보스의 별 보너스를 받음.	help
+Boosts	증가	Cheats section
+Gold from fights	전투 골드	Boosts
+Multiplies the gold a won fight pays…	이긴 전투의 골드에 배율 적용 (Profiteer Purse 보너스 뒤, 100% = 원래, 0% = 없음). 합계는 9,999,999 G 한도 안.	help
+Rare loot chance	레어 확률	Boosts
+Multiplies the chance of the rare kill drop…	레어 드롭과 레어 훔치기의 확률 배율: 1x = 원래, 2x = 두 배, ... 최대 100%. 맨 위 단계 항상 = 레어 100% 치트: 모든 적이 레어를 떨어뜨리고 훔치기도 레어.	help
+Difficulty	난이도	Cheats section
+Preset	단계	Difficulty
+Sets the three values below in one click…	아래 세 값을 한 번에 설정, 각각 조절 가능. Story 50% / 50% / 150%, Normal 100% / 100% / 100%, Hard 150% / 150% / 100%, Very Hard 200% / 200% / 75% (적 HP / 받는 피해 / 주는 피해).	Preset help
+Enemy HP	적 HP	Difficulty
+Enemies start with this share of their HP…	적이 시작할 때의 HP 비율 (새 게임+ 두 배와 성별 보정 뒤 적용).	help
+Damage taken	받는피해	Difficulty
+Scales every hit on the party…	파티가 받는 모든 공격(무기, 엘리먼트, 테크)에 배율. 회복 제외.	help
+Damage dealt	주는피해	Difficulty
+Scales every hit the party does to enemies…	파티가 적에게 주는 모든 공격(무기, 엘리먼트, 테크)에 배율. 회복 제외.	help
+Bosses only	보스만	Difficulty
+The three difficulty values apply in boss fights only…	세 난이도 값은 보스전에만 적용. 골드와 드롭 증가는 항상 적용.	help
+Game speed	속도	Cheats section
+Fast mode	가속	Game speed
+RDE's high-speed mode…	RDE의 고속 모드: 필드와 전투가 빨라지고 메시지도 빨리 표시. 음악, 영상, 메뉴, 상점, 플레이 시간은 그대로. F2나 오른쪽 트리거(RT)로 켜고 끔, 감속은 꺼짐. RDE처럼 실행 때마다 꺼진 채 시작.	help
+Fast speed	가속도	Game speed
+How much faster the game runs in Fast mode…	가속 때 게임 속도. RDE = RDE 자체 속도: 필드 4배, 전투 2배.	help
+Slow mode	감속	Game speed
+RDE's slow mode…	RDE의 저속 모드: 필드와 전투가 느려지고 메시지도 느리게 표시. F1이나 왼쪽 트리거(LT)로 켜고 끔, 가속은 꺼짐. RDE처럼 실행 때마다 꺼진 채 시작.	help
+Slow speed	감속도	Game speed
+How fast the game runs in Slow mode, in percent of normal speed (RDE: 50%).	감속 때 게임 속도, 보통의 퍼센트 (RDE: 50%).	help
+HP bars	HP 바	Cheats
+Shows enemy HP bars in battle. Off: none…	전투에서 적 HP 바 표시. 끔: 없음. 처치: 처치한 적 종류만(도감). 항상: 모든 적.	help
+Show numbers	숫자표시	HP bars
+The bars come with the enemy's HP and maximum HP as numbers…	바와 함께 적의 HP와 최대 HP를 숫자로, 인포스코프 전에도 대상 창에 표시.	help
+Target window: beside the enemy's name…	대상 창: 대상을 고르는 동안 적 이름 옆. 적 위: 전투 내내 적 위의 얇은 바. Both: 둘 다.	Where help
+Target window	대상 창	Where
+Over enemies	적 위	Where
+No clip	통과	Field
+The leader walks through walls…	선두가 벽, 이동 영역 가장자리, 단단한 캐릭터를 통과. 트리거, 문, 방 출구는 선 자리에서 작동. 높이는 바닥 위에 있을 때만 바닥을 따름.	help
+Run speed x2	이동 2배	Field
+Walking and running are twice as fast in the field.	필드에서 걷기와 달리기가 2배 빠름.	help
+Money and shops	돈과 상점	Cheats section
+Max money	최대 G	Money and shops
+G is kept at the maximum (9,999,999).	G를 최대(9,999,999)로 유지.	help
+Every element in shops	엘리먼트 전부	Money and shops
+Element shops also sell every other element that can be bought…	엘리먼트 상점이 재고 뒤에 다른 모든 엘리먼트도 판매.	help
+Every weapon in shops	무기 전부 제작	Money and shops
+The blacksmith's forge lists every weapon…	대장간 목록에 레시피가 있는 모든 무기(방어구·액세서리 포함)를 재고 뒤에 표시. 재료와 골드는 제작 무료가 아니면 필요.	help
+No crafting cost	제작 무료	Money and shops
+The forge (Zappa's smithy) builds and upgrades…	대장간(자파의 대장간)에서 재료와 골드 없이 제작·강화. 분해하면 재료는 평소대로 돌려받음.	help

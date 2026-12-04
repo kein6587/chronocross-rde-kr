@@ -1,0 +1,14 @@
+# A field battle: the command menu (공격/엘리먼트/방어/도주), target info, the Element row.
+# ini Debug.Room=alu_a03i
+# ini Debug.ScriptSpeed=4
+0 wait idle 3000
+- request battle 1
+- wait battle idle 3000
++30 screenshot bt_menu.png
+- tap confirm
++40 screenshot bt_attack.png
+- tap cancel
++30 tap down
++20 tap confirm
++40 screenshot bt_element.png
++10 quit

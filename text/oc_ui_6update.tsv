@@ -1,0 +1,24 @@
+en	ko	where
+Update	갱신	tab
+Opens the OpenCross page on Nexus Mods in your web browser…	브라우저로 Nexus Mods의 OpenCross 페이지 열기 (다운로드, 변경 기록, 댓글, 버그).	Update tab (imgui_update_tab.cpp)
+Opens the Bugs tab of the OpenCross page on Nexus Mods…	브라우저로 Nexus Mods OpenCross 페이지의 Bugs 탭 열기.	Update tab
+Updates	갱신	Update tab section
+Current version	현재 버전	Update tab
+The version of this opencross.exe…	이 opencross.exe의 버전 (탐색기 속성 > 자세히에도 표시).	help
+Latest release	최신 버전	Update tab
+The newest release on GitHub (sp-hy/OpenCross)…	GitHub(sp-hy/OpenCross)의 최신 릴리스. 테스트 빌드(프리릴리스)는 제외.	help
+Check for updates	갱신 확인	Update tab
+Asks GitHub for the newest OpenCross release…	GitHub에 최신 OpenCross를 확인. 고르기 전에는 아무것도 받지 않음.	help
+Checking GitHub...	GitHub 확인...	Update tab
+You have the latest version.	최신 버전입니다.	Update tab
+The launcher button is missing or out of date.	런처 버튼이 없거나 오래됨.	Update tab
+%s is available.	%s 출시.	Update tab
+Download and install	받아서 설치	Update tab
+Downloads XINPUT9_1_0.dll into the game folder…	게임 폴더에 XINPUT9_1_0.dll을 받습니다. RDE 런처에 OpenCross 버튼을 더하고 게임 파일은 바꾸지 않습니다.	help
+Downloads the new opencross.exe and puts it in place of this one…	새 opencross.exe를 받아 이 파일과 바꿈 (옛 exe는 다음 실행까지 opencross.exe.old로 남음). 런처 버튼(XINPUT9_1_0.dll)도 함께. 설정, 세이브, 모드는 그대로. 계속 플레이 가능, 새 버전은 재시작 후. 한글 패치는 다시 설치하세요.	help
+Downloading...	받는 중...	Update tab
+The launcher button is installed.	런처 버튼 설치됨.	Update tab
+%s is installed. It runs from the next start.	%s 설치됨. 다음 실행부터.	Update tab
+Closes OpenCross and starts the new version…	OpenCross를 닫고 새 버전 시작. 마지막 저장 이후 진행은 사라짐.	Restart now help
+Open Nexus Mods Page	Nexus Mods 열기	Update tab button
+Report a bug	버그신고	Update tab button

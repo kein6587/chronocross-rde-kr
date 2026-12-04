@@ -1,0 +1,11 @@
+# The opening (movie row 0 = a01op_jp): shots at movie frames ~300 / 450 / 790 (the Korean poem).
+# ini Debug.Room=alu_a03i
+# ini Debug.ScriptSpeed=1
+0 wait idle 3000
+- request movie 0
+- wait movie start 600
++1200 screenshot mv_a.png
++600 screenshot mv_b.png
++1360 screenshot mv_c.png
+- wait movie end 9000
++10 quit

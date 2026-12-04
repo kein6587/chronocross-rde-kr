@@ -1,0 +1,21 @@
+# New Game -> name entry: Hangul page 2 (아～하) and typing.
+0 wait flow title 6000
++120 action
++120 action
++120 action
++90 action
+- wait guide 1 2400
++30 tap confirm
+- wait guide 2 1200
++30 tap confirm
+- wait flow name 2400
++90 tap down
++20 tap confirm
++40 screenshot nm2_page2.png
+- tap confirm
++20 tap right
++10 tap confirm
++20 tap down
++10 tap confirm
++40 screenshot nm2_typed.png
++10 quit

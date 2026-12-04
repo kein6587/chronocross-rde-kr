@@ -1,0 +1,8 @@
+# Lists the room's entities (for picking talk targets).
+# ini Debug.Room=alu_a03i
+# ini Debug.ScriptSpeed=4
+0 wait idle 3000
+- dump
+- pos
+- screenshot explore_room.png
++10 quit

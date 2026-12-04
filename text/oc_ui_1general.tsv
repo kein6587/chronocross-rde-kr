@@ -1,0 +1,61 @@
+en	ko	where
+Settings	설정	settings window title (imgui_layer.cpp)
+General	일반	tab
+Graphics	화면	tab
+Dialogue and menu text language. Playing from the PS1 discs: the discs' own language.	대사와 메뉴의 언어. PS1 디스크로 할 때는 디스크의 언어.	General > Game > Language
+RDE's auto-save (card 1, slot 0) on every location change.	장소 이동마다 자동 저장 (카드 1, 슬롯 0).	Auto-save
+Steam Connection	Steam 연결	General > Game
+Connects to Steam as the Radical Dreamers Edition…	RDE로 Steam에 접속: 플레이 중 표시와 도전 과제 해제. Steam이 켜져 있어야 함. 끄면 도전 과제는 바로 멈추고, 플레이 중 표시는 OpenCross를 닫을 때까지 남음.	Steam Connection help
+Session	세션	General > Game
+Restart goes back to the start of the game…	재시작: 창을 닫지 않고 처음으로. 종료: OpenCross를 닫음. 둘 다 마지막 저장 이후의 진행은 사라짐.	Session help
+Restart##session	재시작##s	Session button
+Quit##session	종료##s	Session button
+Quality of life	편의 기능	General section
+Camera-relative Movement	카메라 기준 이동	Quality of life
+In the field, up on the stick or the arrows walks away…	필드에서 위 입력이 방의 모양과 상관없이 카메라 반대쪽으로 걷습니다. 끄면 게임 원래 방향(방마다 고정 축).	Camera-relative Movement help
+Hide menus during casts	시전 중 UI 숨김	Quality of life
+Hides the battle HUD, menus, field effect ring…	엘리먼트·테크·소환 연출 중 전투 HUD, 메뉴, 필드 이펙트 링, 메시지 창을 숨깁니다(패드 Select를 누를 때처럼). 데미지 숫자는 그대로, 기술 이름은 2초 뒤 사라짐.	help
+Hide cheat and speed icons	치트 아이콘 숨김	Quality of life
+Hides the icons at the bottom left that show…	느리게 재생, 빨리 감기, 인카운트 회피, 전투 강화, 자동 전투가 켜졌음을 알리는 왼쪽 아래 아이콘을 숨깁니다. 기능과 단축키는 그대로.	help
+Compare gear in shops	상점 장비 비교	Quality of life
+At the blacksmith and the trading post, shows…	대장간과 교역소에서 고른 무기·방어구·액세서리가 지금 장비 대비 파티에 무엇을 바꾸는지, 누가 장비할 수 있는지 보여 줍니다. □로 멤버를 넘겨 봅니다.	help
+Retry lost battles	전투 재도전	Quality of life
+When the party is wiped in a battle whose loss…	지면 게임 오버인 전투(보스 포함)에서 전멸하면 창이 뜹니다: 재도전(시작 상태 그대로 다시), 정비 후 재도전(엘리먼트·장비·아이템을 고친 뒤 메뉴를 닫으면 다시 시작), 포기(원래의 게임 오버). 져도 되는 이야기 전투는 이야기대로 진행됩니다.	help
+Element grid presets	그리드 프리셋	Quality of life
+Adds a third pair of rows to the element grid editor…	엘리먼트 그리드 편집에 프리셋 저장/불러오기 줄 추가: 캐릭터마다 3칸, 그리드 배치를 보관하고 색 구성과 대표 엘리먼트로 표시. 불러오면 가진 엘리먼트로 채우고 없는 것을 알려 줍니다. 프리셋은 OpenCross 저장 폴더에 모든 세이브 공통.	help
+Auto-advance messages	대사 자동 넘김	Quality of life
+A message shown in full that waits for the confirm…	다 표시되어 결정 버튼을 기다리는 메시지가 읽을 시간만큼 쉰 뒤 저절로 넘어갑니다. 긴 메시지는 더 오래, 재생 중인 음성은 끝까지. 선택지, 숫자 입력, 게임이 스스로 닫는 메시지는 그대로이고, 결정 버튼은 바로 넘깁니다.	help
+Auto-advance delay	넘김 대기	Quality of life
+The reading pause in percent of the standard one…	읽는 시간, 기본값에 대한 퍼센트 (1초 + 글자당 1/25초, 일본어는 글자당 1/12초).	help
+Master volume	전체 음량	Audio
+Overall loudness of everything: music, sound effects and voices.	음악, 효과음, 음성 모두의 전체 음량.	help
+Music volume	BGM 음량	Audio
+Loudness of the music only.	음악만의 음량.	help
+Sound effects volume	효과음 음량	Audio
+Loudness of the sound effects only (footsteps, menus, battle).	효과음만의 음량 (발소리, 메뉴, 전투).	help
+Plays the voice lines of the voice packs in your mods folders…	mods 폴더의 음성 팩 대사를 재생합니다 (CrossFix 구조: mods/<pack>/voices/<scene>/<dialog>-<page>-<name>.mp3). 전투 대사: voices/battle/<battle>/<msg>-<page>-<unit>.mp3.	Voices help
+Voice volume	음성량	Audio
+Loudness of the voice lines, on top of the master volume.	음성 대사의 음량 (전체 음량에 곱해짐).	help
+Music source	음원	Audio
+Remastered: RDE's arranged soundtrack…	편곡판: RDE의 편곡 사운드트랙. 원본: PS1 시퀀스를 내장 신시사이저로 재생 (PS1 디스크로 할 때는 항상).	help
+Remastered	편곡판	Music source
+Original (PS1)	원본 (PS1)	Music source
+Resume music	이어재생	Audio
+When the game goes back to a song it cut off…	5분 안에 끊었던 곡(전투, 팡파레, 장면 곡 때문에)으로 돌아가면 처음부터가 아니라 멈춘 곳부터 이어서 재생합니다. 끄면 원작대로.	help
+Controls	조작	General section
+The keyboard shortcuts the game itself listens to…	게임이 받는 키보드 단축키 (패드 버튼은 RDE 배치). Esc(또는 패드 Start 길게)는 이 창을 열고, 나머지는 필드와 전투에서 작동합니다.	Controls help
+Settings (pad: hold Start; LB / RB switch its tabs)	설정 (패드: Start 길게, LB/RB 탭 전환)	Controls
+Start: pause (pad: Start)	멈춤 (패드: Start)	Controls
+Select: change the lead character; held in battle…	선두 캐릭터 변경, 전투 중 길게: UI 숨김 (패드: Back / View)	Controls
+Slow / Fast mode (pad: LT / RT)	감속/가속 (패드: LT/RT)	Controls
+No encounters (pad: L3)	조우 회피 (L3)	Controls
+Battle boost (pad: R3)	전투 강화 (R3)	Controls
+Auto battle (pad: L3 + R3)	자동 전투 (L3 + R3)	Controls
+Art mode	아트	Controls, Mods tab
+Debug tab	Debug 탭	Controls
+Battle camera overlay	카메라 정보	Controls
+Guide overlay, when enabled under Quality of life (pad: LB + RB)	가이드 (편의 기능에서 켰을 때, 패드: LB + RB)	Controls
+Keyboard shortcut (and pad button).	단축키 (패드 버튼).	Controls help
+OpenCross menu	OC 메뉴	General > Quality of life (##opencrossmenu)
+Achievement unlocked - 	도전 과제 달성 - 	achievement notice
+Debug tools were used this session	이번에 디버그 도구를 씀	notice

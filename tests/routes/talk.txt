@@ -1,0 +1,33 @@
+# Dialogue: the pot in Serge's room (alu_a03i ent 8, a Korean message with spaces), then out of the front door to the
+# Arni square (alu_a01f, entrance 1 as the house door sets it) for two villagers, the couple by the houses on the left:
+# ent 11 (the woman, message #73) and ent 12 (the man, #78; #77 when he is spoken to first). Both are plain multi-page
+# lines with Serge's name in them, from their early-game branch (scenario <= 100, the debug start's 0 included).
+# Serge's room has no villager: its ents 5 and 6 are the window shutters, whose talk slot is empty.
+# Each talk waits for its dialogue to open, so a target that stops talking fails the run.
+# ini Debug.Room=alu_a03i
+# ini Debug.ScriptSpeed=4
+0 wait idle 3000
+- talk 8
+- wait dialogue open
++150 screenshot talk8_a.png
+- tap confirm
++150 screenshot talk8_b.png
+- skip 1500
+- wait idle 600
+- load alu_a01f 1
+- wait room alu_a01f
+- wait idle 1800
+- talk 11
+- wait dialogue open
++150 screenshot talk11_a.png
+- tap confirm
++150 screenshot talk11_b.png
+- skip 1500
+- wait idle 600
+- talk 12
+- wait dialogue open
++150 screenshot talk12_a.png
+- tap confirm
++150 screenshot talk12_b.png
+- skip 1500
++10 quit

@@ -1,0 +1,19 @@
+# Main menu, Use/Allocate, Equip, key items.
+# ini Debug.Room=alu_a03i
+# ini Debug.ScriptSpeed=4
+0 wait idle 3000
+- request menu
+- wait menu open 600
++60 screenshot menu_main.png
+- tap down
++20 tap confirm
++60 screenshot menu_sub1.png
+- tap cancel
++40 tap down
++20 tap confirm
++60 screenshot menu_sub2.png
+- tap cancel
++40 tap down
++20 tap confirm
++60 screenshot menu_sub3.png
++10 quit
