@@ -23,8 +23,9 @@ CHRONO CROSS (c) 1999 SQUARE / THE RADICAL DREAMERS EDITION (c) 2022 SQUARE ENIX
    https://creativecommons.org/licenses/by-nc-sa/4.0/
    Copyright (c) 2026 shk-game-kr-translation (https://github.com/shk-game-kr-translation/chronocross-kr)
    이 패치는 그 번역을 고쳐 씁니다. 본편과 다르게 옮긴 이름을 본편에 맞추고, 화면 모양이 어긋나는
-   곳을 고칩니다(소스 저장소의 text/rd_fix.json, tools/rd_kr.json). 고친 것도 같은 라이선스로
-   배포합니다. 영리 목적으로 쓸 수 없습니다.
+   곳과 주인공 이름 바로 뒤의 조사(이름 입력에서 정한 이름의 받침과 상관없게)를 고칩니다(소스
+   저장소의 text/rd_fix.json, tools/rd_kr.json). 고친 것도 같은 라이선스로 배포합니다. 영리 목적으로
+   쓸 수 없습니다.
 
 4. OpenCross 문자열 - payload\opencross_patch.json
    GNU General Public License v3.0 (아래 D)

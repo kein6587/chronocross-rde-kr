@@ -10,6 +10,10 @@
 // the exe is patched (tools\rd_kr.json "exe"): launcher language 5 runs the front end in its translated mode, and the
 // places that pick text by language (column name, menu string slots, subtitle image) use the launcher's language. The
 // Hangul is added to ENFONT*, the fonts that mode draws with.
+//
+// The name entry of language 5 takes Hangul by jamo composition: tools\rd_kr.json "name_entry" names the file
+// tools\rd_name_kr.py makes (tools\rd_name_kr.json), whose exe edits are added to rd_kr.json's and whose characters go
+// into every font. [NAME] then stays in the text, and RD puts in the name typed there.
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -723,7 +727,8 @@ namespace RdKr
     {
         public string dat_sha256 { get; set; }
         public string exe_sha256 { get; set; }
-        public string hero { get; set; }              // what [NAME] becomes (the exe's default "Serge" is in no file RD reads)
+        public string hero { get; set; }              // what [NAME] becomes; none = [NAME] stays, and RD puts in the name typed on its name entry
+        public string name_entry { get; set; }        // tools\rd_name_kr.json (tools\rd_name_kr.py): the Hangul name entry's exe edits and characters
         public string sheets { get; set; }
         public string fixes { get; set; }             // our own corrections on top of the sheets (the sheets stay as they came)
         public string column { get; set; }            // the translate.txt column that gets the Korean
@@ -732,6 +737,12 @@ namespace RdKr
         public CentreSpec centre { get; set; }
         public TitleImage title { get; set; }
         public List<ExeEdit> exe { get; set; }
+    }
+
+    public class NameEntry
+    {
+        public string name_chars { get; set; }        // the characters the name entry can make (every font gets them)
+        public List<ExeEdit> exe { get; set; }        // added after rd_kr.json's (same rules: original bytes checked, no overlap)
     }
 
     public class CentreSpec
@@ -885,7 +896,18 @@ namespace RdKr
                 if (nk != Count(en, "[NAME]") && nk != Count(jp, "[NAME]")) errors.Add(row.Addr + ": [NAME] count");
                 if (Count(k, "{") != Count(k, "}")) errors.Add(row.Addr + ": unbalanced { }");
                 if (en.EndsWith("\n") != k.EndsWith("\n")) errors.Add(row.Addr + ": the trailing newline differs from EN");
-                ko[i] = k.Replace("[NAME]", cfg.hero);
+                ko[i] = string.IsNullOrEmpty(cfg.hero) ? k : k.Replace("[NAME]", cfg.hero);
+            }
+
+            // the Hangul name entry: its exe edits after rd_kr.json's, its characters in every font
+            string nameChars = "";
+            if (!string.IsNullOrEmpty(cfg.name_entry))
+            {
+                var ne = ser.Deserialize<NameEntry>(File.ReadAllText(Path.Combine(repo, cfg.name_entry), Encoding.UTF8));
+                if (ne.exe == null || ne.exe.Count == 0 || string.IsNullOrEmpty(ne.name_chars)) throw new Exception(cfg.name_entry + ": no exe edits or no name_chars");
+                cfg.exe.AddRange(ne.exe);
+                nameChars = ne.name_chars;
+                Console.WriteLine("{0}: {1} exe edits, {2} characters for every font", cfg.name_entry, ne.exe.Count, nameChars.Length);
             }
 
             // the exe strings
@@ -931,9 +953,9 @@ namespace RdKr
                 edits.Add(new object[] { e.at, Hex(old), Hex(put) });
             }
 
-            // the characters every font must draw: the text, and the exe strings
+            // the characters every font must draw: the text, the exe strings and what the name entry can make
             var chars = new SortedSet<int>();
-            foreach (var t in ko.Values.Concat(cfg.exe.Where(e => e.utf16 != null).Select(e => e.to)).Concat(new[] { cfg.hero }))
+            foreach (var t in ko.Values.Concat(cfg.exe.Where(e => e.utf16 != null).Select(e => e.to)).Concat(new[] { cfg.hero ?? "", nameChars }))
                 foreach (char c in t) if (c >= 0x20) chars.Add(c);
             Directory.CreateDirectory(Path.Combine(outDir, "fonts"));
             var donors = new Dictionary<string, TtFont>();

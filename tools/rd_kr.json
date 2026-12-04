@@ -1,8 +1,8 @@
 {
- "_comment": "tools/rd_kr.ps1: Korean RADICAL DREAMERS in the Japanese slot. Korean text from text/rd (shk-game-kr-translation, CC BY-NC-SA 4.0) goes into the JP column of translate.txt. RD's own Japanese mode draws the ROM's text and never reads that column, so the exe is patched: with the launcher's Language=5 (Japanese) RD runs its translated-text mode (the one English uses) but takes the text column, the menu strings and the subtitle image from the Japanese slot. Every other launcher language works as before.",
+ "_comment": "tools/rd_kr.ps1: Korean RADICAL DREAMERS in the Japanese slot. Korean text from text/rd (shk-game-kr-translation, CC BY-NC-SA 4.0) goes into the JP column of translate.txt. RD's own Japanese mode draws the ROM's text and never reads that column, so the exe is patched: with the launcher's Language=5 (Japanese) RD runs its translated-text mode (the one English uses) but takes the text column, the menu strings and the subtitle image from the Japanese slot. Every other launcher language works as before. Its name entry takes Hangul by jamo composition (name_entry: made by tools/rd_name_kr.py), so [NAME] stays in the text and RD puts in the name typed there (the default is 세르주).",
  "dat_sha256": "282E12DF3F29346496E0D534CC6D708C49C85B7DCD4F8706A687E7527224344F",
  "exe_sha256": "1D5E2B0393EAEBBB568379C0660F54B10607B6D495CAB6B6C7750180E99FAFEB",
- "hero": "세르주",
+ "name_entry": "tools/rd_name_kr.json",
  "sheets": "text/rd",
  "fixes": "text/rd_fix.json",
  "column": "JP",
@@ -39,11 +39,10 @@
   {"at": "2359C", "hex": "6BB0C013000064", "to": "6B35A8EB600064", "note": "0042419C (Enter a name)"},
 
   {"at": "23278", "hex": "8B81C0130000", "to": "A1A8EB600090", "note": "00423E78 (name entry): the string index by the launcher language..."},
-  {"at": "23281", "hex": "754F", "to": "EB4F", "note": "...and always the table branch (the other one is the Japanese kana page names)"},
-  {"at": "2337B", "hex": "8B81C0130000", "to": "A1A8EB600090", "note": "00423F7B (name entry, Press / to confirm)"},
-  {"at": "23392", "hex": "751E", "to": "EB1E"},
+  {"at": "23281", "hex": "754F", "to": "EB4F", "note": "...and always the table branch (the other one is the Japanese kana page names; tools/rd_name_kr.json puts its row labels in the 79 bytes it skips)"},
+  {"at": "2337B", "hex": "8B81C0130000", "to": "A1A8EB600090", "note": "00423F7B (name entry, Press / to confirm): language 5 then takes the Japanese branch 00423F94, which tools/rd_name_kr.json points at its hint line"},
   {"at": "23468", "hex": "8B81C0130000", "to": "A1A8EB600090", "note": "00424068 (name entry, Press / to confirm)"},
-  {"at": "23471", "hex": "757D", "to": "EB7D"},
+  {"at": "23471", "hex": "757D", "to": "EB7D", "note": "00424071: always the table branch (tools/rd_name_kr.json puts its hint line in the 125 bytes it skips)"},
 
   {"at": "1D70D", "hex": "750C", "to": "EB0C", "note": "0041E30D: the small-screen font divisor stays 2 (Japanese has its own for JPFONT, which is not used)"},
   {"at": "D6F65", "hex": "A1A8EB6000", "to": "A130B06100", "note": "004D7B65: key-cap sheet keyboard_<language>.png by the front end's language (the US one, not the JIS one)"},

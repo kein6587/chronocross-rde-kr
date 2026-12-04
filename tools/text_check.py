@@ -12,7 +12,9 @@
                       (default: build/font.dat when it is there)
   --rd                RADICAL DREAMERS: the column tools/rd_kr.json names in build/rd/radicaldreamers.dat against the
                       English column of backup/radicaldreamers.dat, whose shape the Korean follows: the blank where two
-                      rows meet on a line, indented blocks, choice marks, italics, characters build/rd/fonts lack
+                      rows meet on a line, indented blocks, choice marks, italics, characters build/rd/fonts lack, and
+                      with [NAME] kept (RD puts in the name typed in its name entry) no particle after it that depends
+                      on whether that name ends with a final consonant
 
 A problem ends the run with exit code 1. A note is a difference that is there by design (NOTES, ACCEPTED) and is only
 counted. Everything found is listed in build/report/text_check.tsv (the notes too with --all).
@@ -32,7 +34,10 @@ TOK = re.compile(r'\{bpage\}\\n|\{[^{}]*\}|\\n')
 TAG = re.compile(r'\{[^{}]*\}')
 HANGUL = re.compile('[가-힣]')
 JAPANESE = re.compile('[ぁ-ゖァ-ヺ一-鿿]')
-PS1 = re.compile(r'\{[0-9A-F]{2}(:[0-9A-F]+)?\}|⏎|\{I\d\}')
+# RD: what may follow [NAME] (the name typed in RD's name entry, with or without a final consonant) directly: particles
+# that read the same either way. Anything else (은/는, 이/가, 을/를, 과/와, 이라고/라고, ...) is reworded in text/rd_fix.json
+NAME_PARTICLES = ('의', '도', '만', '에', '한테', '께', '보다', '처럼', '까지', '부터', '마저', '조차', '뿐', '님', '씨', '하고', '네', '들')
+PS1 =re.compile(r'\{[0-9A-F]{2}(:[0-9A-F]+)?\}|⏎|\{I\d\}')
 # the debug menus and test rooms: not translated
 DEBUG = re.compile(r'DUMMY|番：|番\[|宝箱[Ａ-Ｚ]|何番を選択|[０-９]{2}．|ＳＡＩＴＥＭＰ|フラグ|マップ番号|モード：|入力|デバッグ'
                    r'|まっぷ|じゃんぷ|^\{ERROR\}|ｎｏｗ|ＤＵＭＭＹ|各担当|すぺしゃる|テスト|ＴＥＳＴ|ダミー')
@@ -511,6 +516,9 @@ def check_rd(found, info):
 
     def lead(s):
         return len(s) - len(s.lstrip(' '))
+
+    def hangul(s):                            # [NAME], when it stays, is the Korean name typed in RD's name entry
+        return HANGUL.search(s) or '[NAME]' in s
     rows = []
     for i in range(1, len(new)):
         if [x for c, x in enumerate(old[i]) if c != col] != [x for c, x in enumerate(new[i]) if c != col]:
@@ -522,16 +530,23 @@ def check_rd(found, info):
             found.add('rd: ' + check, where, addr, '', note, en, ko)
         if ko == en:
             stat['as in English'] += 1
-            if re.search('[A-Za-z]{2}', en):
+            if re.search('[A-Za-z]{2}', en.replace('[NAME]', '')):
                 flag('not translated')
             continue
         stat['Korean'] += 1
-        if not HANGUL.search(ko):
+        if not hangul(ko):
             flag('no Hangul')
         if JAPANESE.search(ko):
             flag('japanese left')
-        if '[NAME]' in ko or ('[' in ko) != ('[' in en) and '[NAME]' not in en:
-            flag('bracket')
+        if conf.get('hero'):                  # [NAME] -> this name at build time
+            if '[NAME]' in ko or ('[' in ko) != ('[' in en) and '[NAME]' not in en:
+                flag('bracket')
+        else:                                 # [NAME] stays: RD puts in the name typed in its name entry
+            if ('[' in ko.replace('[NAME]', '')) != ('[' in en.replace('[NAME]', '')):
+                flag('bracket')
+            for m in re.finditer(r'\[NAME\]([가-힣]*)', ko):
+                if m.group(1) and not m.group(1).startswith(NAME_PARTICLES):
+                    flag('particle after [NAME]', '[NAME]%s: it depends on whether the name ends with a final consonant' % m.group(1))
         for what, pat in (('newlines at the start', r'^\n*'), ('newlines at the end', r'\n*$')):
             a, b = len(re.search(pat, en).group()), len(re.search(pat, ko).group())
             if a != b:
@@ -557,7 +572,7 @@ def check_rd(found, info):
         if n + 1 < len(rows) and not en.endswith('\n') and not ko.endswith('\n'):
             en2, ko2 = rows[n + 1][1], rows[n + 1][2]
             if (en.endswith(' ') or en2.startswith(' ')) and not (ko.endswith(' ') or ko2.startswith(' ')) \
-                    and ko2 != en2 and ko[-1:] not in '“‘(' and HANGUL.search(ko) and HANGUL.search(ko2):
+                    and ko2 != en2 and ko[-1:] not in '“‘(' and hangul(ko) and hangul(ko2):
                 flag('rows run together', 'no blank between this row and %s' % rows[n + 1][0])
         a, b = len(en) - len(en.rstrip(' ')), len(ko) - len(ko.rstrip(' '))
         if a != b and not ko.rstrip(' ').endswith('\n'):
