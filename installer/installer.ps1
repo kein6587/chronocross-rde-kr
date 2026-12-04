@@ -1,12 +1,18 @@
 ﻿# 크로노 크로스 RDE 한글 패치 설치·제거 (설치.bat / 제거.bat이 실행합니다)
 #   powershell -NoProfile -ExecutionPolicy Bypass -File installer.ps1 install|uninstall [-GameDir <게임 폴더>]
+# 패키지에는 게임 파일이 없습니다. 바꾸는 게임 파일(lang.dat, font.dat, radicaldreamers.dat, OpenCross 모드의 hd.dat·ui.dat)은
+# 설치할 때 이 PC의 원본으로 만듭니다: payload\<이름>.krp 는 원본에서 가져다 쓸 부분과 새로 넣을 부분(한국어 글, 한글
+# 글꼴, 그림)을 적은 패치이고, payload\kr_patch.cs 를 .NET Framework 의 csc.exe 로 컴파일해 적용합니다. 원본은 들어간
+# 부분마다 해시로 확인하고, 만든 결과도 해시로 확인합니다 (tools\make_package.ps1 이 패키지를 만들 때 패치마다 같은
+# 확인을 거칩니다).
 # 바꾸는 것 (원본은 <게임 폴더>\ChronoCrossKorean_backup 에 보관, 제거하면 되돌립니다)
 #   - data\lang.dat, data\font.dat (공식 실행 파일의 일본어 슬롯 = 한국어)
 #   - 공식 런처 설정 config.ini 의 Language=5 (일본어 슬롯)
-#   - OpenCross가 있으면: mods\ChronoCrossKorean 모드, opencross.ini 의 [Mods]/[Game] Language=jp,
+#   - OpenCross가 있으면: mods\ChronoCrossKorean 모드(lang.dat, font.dat, 게임의 data\hd.dat 에서 만드는 hd.dat,
+#     data\ui.dat 에서 만드는 ui.dat(켤 때 처음 나오는 주의 화면), mod.ini), opencross.ini 의 [Mods]/[Game] Language=jp,
 #     opencross.exe 안의 일본어 UI 문자열, 설정 창(Esc)의 영어 문자열과 한글 글꼴, 이름 입력표
 #     (payload\opencross_patch.json, tools\oc_exe_patch.ps1 이 만듭니다)
-#   - RADICAL DREAMERS (payload\radicaldreamers.dat, payload\rd_exe_patch.json: tools\rd_kr.ps1 이 만듭니다):
+#   - RADICAL DREAMERS (payload\radicaldreamers.dat.krp, payload\rd_exe_patch.json: tools\rd_kr.ps1 이 만든 것에서):
 #     data\radicaldreamers.dat 의 일본어 칸 = 한국어(+ 한글 글꼴), RADICALDREAMERS.exe 는 런처 언어가 일본어(5)일 때
 #     번역 표를 읽는 모드로 돌면서 일본어 칸의 글·메뉴 문구·부제 그림을 쓰게 고칩니다(RD의 원래 일본어 모드는
 #     translate.txt 를 읽지 않고 롬의 글을 그대로 그립니다). 다른 언어는 원래대로입니다.
@@ -26,6 +32,9 @@ $ModName = 'ChronoCrossKorean'
 $BackupName = 'ChronoCrossKorean_backup'
 $Latin = [Text.Encoding]::GetEncoding(28591)      # 바이트 1개 = 문자 1개
 $Utf8 = New-Object Text.UTF8Encoding($false)
+$Work = Join-Path ([IO.Path]::GetTempPath()) 'ChronoCrossKorean_patch'     # kr_patch.exe (끝나면 지웁니다)
+$script:PatchTool = $null
+$script:LogPath = $null
 
 function Say([string]$text, [string]$color = 'Gray') { Write-Host $text -ForegroundColor $color }
 function Fail([string]$text) { Say ''; Say "오류: $text" 'Red'; exit 1 }
@@ -87,6 +96,111 @@ function Write-Payload([string]$name, [string]$dest) {
     } finally { $out.Dispose() }
     if ((Sha $tmp) -ne $f.sha256) { Remove-Item -LiteralPath $tmp -Force; Fail "패치 파일이 손상되었습니다: $name (다시 내려받아 주세요)" }
     Move-Item -LiteralPath $tmp -Destination $dest -Force
+}
+
+# 패치 파일 하나의 경로 (해시 확인. 조각으로 나뉘어 있으면 작업 폴더에 이어 붙입니다)
+function Get-Payload([string]$name) {
+    $f = $Manifest.files.$name
+    if (-not $f) { Fail "패치 파일 목록(manifest.json)에 $name 이 없습니다 (다시 내려받아 주세요)" }
+    $parts = @($f.parts)
+    if ($parts.Count -gt 1) {
+        $p = Join-Path $Work $name
+        if (-not (Test-Path -LiteralPath $p)) { Write-Payload $name $p }
+        return $p
+    }
+    $p = Join-Path $payload $parts[0]
+    if (-not (Test-Path -LiteralPath $p) -or (Sha $p) -ne $f.sha256) { Fail "패치 파일이 없거나 손상되었습니다: payload\$($parts[0]) (다시 내려받아 주세요)" }
+    return $p
+}
+
+function Save-Log([string]$what, $lines) {
+    if (-not $script:LogPath) { return }
+    try { [IO.File]::AppendAllText($script:LogPath, ("[{0}] {1}`r`n{2}`r`n" -f (Get-Date -Format s), $what, (@($lines) -join "`r`n")), $Utf8) } catch { }
+}
+
+# ---------------------------------------------------------------- 게임 파일 만들기 (kr_patch.cs)
+# payload\kr_patch.cs -> 작업 폴더의 kr_patch.exe (한 번만)
+function Get-PatchTool {
+    if ($script:PatchTool) { return $script:PatchTool }
+    $csc = $null
+    foreach ($d in 'Framework64', 'Framework') {
+        $p = Join-Path $env:WINDIR "Microsoft.NET\$d\v4.0.30319\csc.exe"
+        if (-not $csc -and (Test-Path -LiteralPath $p)) { $csc = $p }
+    }
+    if (-not $csc) { Fail '.NET Framework 4 의 csc.exe 가 없어 한국어 파일을 만들 수 없습니다 (Windows 10·11 에는 기본으로 들어 있습니다).' }
+    # 예전에 하다 만 작업 폴더가 남아 있으면 지우고 새로
+    if (Test-Path -LiteralPath $Work) { Remove-Item -LiteralPath $Work -Recurse -Force }
+    New-Item -ItemType Directory -Force -Path $Work | Out-Null
+    $src = Get-Payload 'kr_patch.cs'
+    $exe = Join-Path $Work 'kr_patch.exe'
+    $out = & $csc /nologo /optimize+ /platform:anycpu "/out:$exe" /r:System.IO.Compression.dll /r:System.Web.Extensions.dll $src
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $exe)) {
+        Save-Log 'kr_patch.cs 컴파일' @($out)
+        Fail "패치 도구(kr_patch.cs)를 컴파일하지 못했습니다. 자세한 내용: $($script:LogPath)"
+    }
+    $script:PatchTool = $exe
+    return $exe
+}
+
+# 패치 $name 으로 이 PC의 원본 $src 에서 $dest 를 만듭니다 ($dest.tmp 에 만든 뒤 바꿔 넣음). 만든 파일의 SHA-256 을
+# 돌려줍니다. 원본이 이 패치가 아는 것과 다르면(kr_patch 끝 코드 2) -Soft 일 때 $null, 아니면 멈춥니다
+function Invoke-Patch([string]$name, [string]$src, [string]$dest, [switch]$Soft) {
+    $tool = Get-PatchTool
+    $krp = Get-Payload $Manifest.patches.$name.patch
+    $tmp = "$dest.tmp"
+    if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force }
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dest) | Out-Null
+    $lines = New-Object System.Collections.Generic.List[string]
+    $activity = "$name 만드는 중 (이 PC의 게임 파일로)"
+    Write-Progress -Activity $activity -Status '원본 확인' -PercentComplete 0
+    & $tool apply $krp $src $tmp | ForEach-Object {
+        $l = [string]$_
+        if ($l -match '^@ (\d+) (\d+) (.+)$') { Write-Progress -Activity $activity -Status $Matches[3] -PercentComplete ([int](100 * [int]$Matches[1] / [int]$Matches[2])) }
+        else { $lines.Add($l) }
+    }
+    $code = $LASTEXITCODE
+    Write-Progress -Activity $activity -Completed
+    if ($code -eq 0 -and (Test-Path -LiteralPath $tmp)) {
+        $sha = Sha $tmp
+        Move-Item -LiteralPath $tmp -Destination $dest -Force
+        return $sha
+    }
+    if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force }
+    Save-Log "$name <- $src (끝 코드 $code)" $lines
+    if ($code -eq 2) {
+        if ($Soft) { return $null }
+        Fail "$src 이 이 패치가 아는 원본과 다릅니다 (게임 업데이트?). Steam에서 '게임 파일 무결성 확인' 뒤 다시 실행하거나 새 패치를 받아 주세요."
+    }
+    Fail "$name 을 만들지 못했습니다. 자세한 내용: $($script:LogPath)"
+}
+
+# state.json 의 표 하나 (없으면 새로)
+function Get-StateMap($state, [string]$key) {
+    $m = @{}
+    if ($state.ContainsKey($key) -and $state[$key]) {
+        if ($state[$key] -is [hashtable]) { $m = $state[$key] }
+        else { $state[$key].PSObject.Properties | ForEach-Object { $m[$_.Name] = $_.Value } }
+    }
+    $state[$key] = $m
+    return $m
+}
+
+# 이 판의 패치를 나타내는 값 (state.json 의 made: "<패치 파일 해시>:<만든 파일 해시>")
+function Get-PatchKey([string]$name) { return $Manifest.files.($Manifest.patches.$name.patch).sha256 }
+
+# 이 판의 패치로 만든 파일인가: 이 PC에서 만들어 state.json 에 적어 둔 것, 또는 패키지를 만들 때 나온 것과 같은 파일
+function Test-Made($made, [string]$name, [string]$cur) {
+    $p = $Manifest.patches.$name
+    if (-not $p -or -not $cur) { return $false }
+    if ($cur -eq $p.made_sha256) { return $true }
+    return ($made.ContainsKey($name) -and [string]$made[$name] -eq "$(Get-PatchKey $name):$cur")
+}
+
+# 이 패치(어느 판이든)가 만든 파일인가
+function Test-Ours($made, [string]$name, [string]$cur) {
+    if (-not $cur) { return $false }
+    if ($Manifest.patches.$name -and $cur -eq $Manifest.patches.$name.made_sha256) { return $true }
+    return ($made.ContainsKey($name) -and ([string]$made[$name]).EndsWith(":$cur"))
 }
 
 # ---------------------------------------------------------------- 설정 파일
@@ -369,14 +483,17 @@ function Install-Patch {
     $statePath = Join-Path $bak 'state.json'
     $state = @{}
     if (Test-Path -LiteralPath $statePath) { (Get-Content -LiteralPath $statePath -Raw -Encoding UTF8 | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $state[$_.Name] = $_.Value } }
+    $made = Get-StateMap $state 'made'
+    $script:LogPath = Join-Path $bak 'patch_log.txt'
 
-    # 1) 게임 데이터: 원본·패치본이 아닌 파일(게임 업데이트 등)이 있으면 아무것도 바꾸지 않고 멈춥니다
+    # 1) 게임 데이터: 이 PC의 원본으로 한국어판을 만들어 넣습니다. 원본도 이 패치가 만든 것도 아닌 파일(게임 업데이트
+    #    등)이 있으면 아무것도 바꾸지 않고 멈춥니다
     $plan = @()
     foreach ($name in 'lang.dat', 'font.dat') {
         $path = Join-Path $game "data\$name"
         $keep = Join-Path $bak "data\$name"
         $cur = Sha $path
-        if ($cur -eq $Manifest.files.$name.sha256) { $plan += , @($name, 'done') }
+        if (Test-Made $made $name $cur) { $plan += , @($name, 'done') }
         elseif ($Manifest.game_originals.$name -contains $cur) { $plan += , @($name, 'install') }
         elseif ((Test-Path -LiteralPath $keep) -and ($Manifest.game_originals.$name -contains (Sha $keep))) { $plan += , @($name, 'update') }
         else { Fail "data\$name 이 이 패치가 아는 원본과 다릅니다 (게임 업데이트?). Steam에서 '게임 파일 무결성 확인' 뒤 다시 실행하거나 새 패치를 받아 주세요." }
@@ -386,32 +503,34 @@ function Install-Patch {
         $name = $p[0]; $path = Join-Path $game "data\$name"
         if ($p[1] -eq 'done') { Say "  data\$name : 이미 한글 패치" ; continue }
         $keep = Join-Path $bak "data\$name"
-        # 원본일 때만 백업 (예전 패치 위에 덮어쓸 때는 이미 있는 원본 백업을 그대로 둡니다)
+        # 원본일 때만 백업 (예전 패치 위에 덮어쓸 때는 이미 있는 원본 백업을 그대로 둡니다). 만들 때는 백업한 원본에서
         if ($p[1] -eq 'install' -and (-not (Test-Path -LiteralPath $keep) -or (Sha $keep) -ne (Sha $path))) { Copy-Item -LiteralPath $path -Destination $keep -Force }
-        Write-Payload $name $path
+        Say "  data\$name : 이 PC의 원본으로 한국어판을 만드는 중..."
+        $made[$name] = "$(Get-PatchKey $name):$(Invoke-Patch $name $keep $path)"
         Say "  data\$name : 한글 패치 적용 (원본은 $BackupName\data)" 'Green'
     }
 
     # 1b) RADICAL DREAMERS: data\radicaldreamers.dat 과 RADICALDREAMERS.exe 가 둘 다 이 패치가 아는 원본(또는 이 패치의 것)일
     #     때만. 아니면 RD는 건드리지 않고 넘어갑니다 (크로노 크로스 한국어는 그대로 설치)
     $rd = $false
-    if ($Manifest.files.'radicaldreamers.dat' -and $RdSpec) {
+    if ($Manifest.patches.'radicaldreamers.dat' -and $RdSpec -and (Test-Path -LiteralPath (Join-Path $game 'data\radicaldreamers.dat')) -and
+        (Test-Path -LiteralPath (Join-Path $game 'RADICALDREAMERS.exe'))) {
         $datPath = Join-Path $game 'data\radicaldreamers.dat'; $datKeep = Join-Path $bak 'data\radicaldreamers.dat'
         $exePath = Join-Path $game 'RADICALDREAMERS.exe'; $exeKeep = Join-Path $bak 'RADICALDREAMERS.exe'
         $rdOrig = @($Manifest.game_originals.'radicaldreamers.dat')
         $datCur = Sha $datPath; $exeCur = Sha $exePath
-        $datOk = $datCur -eq $Manifest.files.'radicaldreamers.dat'.sha256 -or $rdOrig -contains $datCur -or
-                 ((Test-Path -LiteralPath $datKeep) -and $rdOrig -contains (Sha $datKeep))
+        $datDone = Test-Made $made 'radicaldreamers.dat' $datCur
+        $datOk = $datDone -or $rdOrig -contains $datCur -or ((Test-Path -LiteralPath $datKeep) -and $rdOrig -contains (Sha $datKeep))
         # exe: 원본, 이 패치가 고친 것, 또는 예전 판이 고친 것(보관한 원본에서 다시 고침)
         $exeBase = $null
         if ($exeCur -eq $RdSpec.original_sha256) { $exeBase = $exePath }
         elseif ($exeCur -ne $RdSpec.patched_sha256 -and $state.ContainsKey('rd_exe_patched') -and $exeCur -eq $state['rd_exe_patched'] -and
                 (Test-Path -LiteralPath $exeKeep) -and (Sha $exeKeep) -eq $RdSpec.original_sha256) { $exeBase = $exeKeep }
         if ($datOk -and ($exeCur -eq $RdSpec.patched_sha256 -or $exeBase)) {
-            if ($datCur -eq $Manifest.files.'radicaldreamers.dat'.sha256) { Say '  data\radicaldreamers.dat : 이미 한글 패치' }
+            if ($datDone) { Say '  data\radicaldreamers.dat : 이미 한글 패치' }
             else {
                 if ($rdOrig -contains $datCur -and (-not (Test-Path -LiteralPath $datKeep) -or (Sha $datKeep) -ne $datCur)) { Copy-Item -LiteralPath $datPath -Destination $datKeep -Force }
-                Write-Payload 'radicaldreamers.dat' $datPath
+                $made['radicaldreamers.dat'] = "$(Get-PatchKey 'radicaldreamers.dat'):$(Invoke-Patch 'radicaldreamers.dat' $datKeep $datPath)"
                 Say "  data\radicaldreamers.dat : RADICAL DREAMERS 대사·글꼴 한국어 (원본은 $BackupName\data)" 'Green'
             }
             if ($exeCur -eq $RdSpec.patched_sha256) { Say '  RADICALDREAMERS.exe : 이미 한글 패치' }
@@ -451,13 +570,35 @@ function Install-Patch {
     $exe = Join-Path $game 'opencross.exe'
     if (Test-Path -LiteralPath $exe) {
         $mod = Join-Path $game "mods\$ModName"
-        # 패키지의 파일 모두 (lang.dat, font.dat, hd.dat, mod.ini). data_only(radicaldreamers.dat)는 빼고
-        foreach ($name in $Manifest.files.PSObject.Properties.Name) {
-            if (@($Manifest.data_only) -contains $name) { continue }
-            $dest = Join-Path $mod $name
-            if (-not (Test-Path -LiteralPath $dest) -or (Sha $dest) -ne $Manifest.files.$name.sha256) { Write-Payload $name $dest }
+        New-Item -ItemType Directory -Force -Path $mod | Out-Null
+        # lang.dat, font.dat: 게임 데이터에 넣은 것과 같은 파일. mod.ini: 패키지의 것
+        foreach ($name in 'lang.dat', 'font.dat') {
+            $src = Join-Path $game "data\$name"; $dest = Join-Path $mod $name
+            if (-not (Test-Path -LiteralPath $dest) -or (Sha $dest) -ne (Sha $src)) { Copy-Item -LiteralPath $src -Destination $dest -Force }
         }
-        Say "  OpenCross 모드: mods\$ModName (안내 이미지, 배경 글씨, 글꼴)" 'Green'
+        $dest = Join-Path $mod 'mod.ini'
+        if (-not (Test-Path -LiteralPath $dest) -or (Sha $dest) -ne $Manifest.files.'mod.ini'.sha256) { Write-Payload 'mod.ini' $dest }
+        # 게임의 같은 이름 아카이브에서 그림 몇 개만 한국어로 만들어 담는 것:
+        #   ui.dat: 게임을 켜면 처음 나오는 주의 화면 2장 / hd.dat: 조작 안내, 상태 이상·메뉴 글씨, 배경 글씨
+        # 게임의 것이 이 패치가 아는 것과 다르면 그것만 건너뜁니다 (그 그림들만 일본어로 남음)
+        $what = New-Object System.Collections.Generic.List[string]
+        foreach ($a in @(@('ui.dat', '시작 주의 화면', '시작할 때의 주의 화면'), @('hd.dat', '안내 이미지, 배경 글씨', '조작 안내 이미지·배경 글씨'))) {
+            $name = $a[0]
+            if (-not $Manifest.patches.$name) { continue }
+            $src = Join-Path $game "data\$name"; $dest = Join-Path $mod $name
+            $cur = $null; if (Test-Path -LiteralPath $dest) { $cur = Sha $dest }
+            $skip = "$($a[2])만 일본어로 남습니다"
+            if (Test-Made $made $name $cur) { $what.Add($a[1]) }
+            elseif (-not (Test-Path -LiteralPath $src)) { Say "  OpenCross 모드의 $name : 게임 폴더에 data\$name 이 없어 건너뜀 ($skip)" 'Yellow' }
+            else {
+                Say "  OpenCross 모드의 $name : 게임의 data\$name 으로 만드는 중..."
+                $sha = Invoke-Patch $name $src $dest -Soft
+                if ($sha) { $made[$name] = "$(Get-PatchKey $name):$sha"; $what.Add($a[1]) }
+                else { Say "  OpenCross 모드의 $name : 게임의 data\$name 이 이 패치가 아는 것과 달라 건너뜀 ($skip)" 'Yellow' }
+            }
+        }
+        $what.Add('글꼴')
+        Say "  OpenCross 모드: mods\$ModName ($($what -join ', '))" 'Green'
         $ini = Join-Path $game 'opencross.ini'
         $lines = Read-Lines $ini
         if (-not $state.ContainsKey('opencross_language')) { $state['opencross_language'] = Get-IniValue $lines 'Game' 'Language' }
@@ -498,7 +639,7 @@ function Install-Patch {
         [IO.File]::WriteAllText($statePath, ($state | ConvertTo-Json -Depth 4), $Utf8)
         Install-Movies $game $mod $bak $state
     } else {
-        Say '  OpenCross 없음: 공식 실행 파일용 한국어만 적용 (조작 안내 이미지·오프닝/엔딩 자막·배경 글씨는 OpenCross 전용)' 'Yellow'
+        Say '  OpenCross 없음: 공식 실행 파일용 한국어만 적용 (시작 주의 화면·조작 안내 이미지·오프닝/엔딩 자막·배경 글씨는 OpenCross 전용)' 'Yellow'
     }
     $state['version'] = $Manifest.version
     [IO.File]::WriteAllText($statePath, ($state | ConvertTo-Json -Depth 4), $Utf8)
@@ -526,6 +667,7 @@ function Uninstall-Patch {
     $statePath = Join-Path $bak 'state.json'
     $state = @{}
     if (Test-Path -LiteralPath $statePath) { (Get-Content -LiteralPath $statePath -Raw -Encoding UTF8 | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $state[$_.Name] = $_.Value } }
+    $made = Get-StateMap $state 'made'
     $left = 0
     foreach ($name in 'lang.dat', 'font.dat') {
         $path = Join-Path $game "data\$name"; $keep = Join-Path $bak "data\$name"
@@ -548,7 +690,7 @@ function Uninstall-Patch {
         if ($rdOrig -contains $cur) { }
         elseif ((Test-Path -LiteralPath $datKeep) -and $rdOrig -contains (Sha $datKeep)) {
             Copy-Item -LiteralPath $datKeep -Destination $datPath -Force; Say '  data\radicaldreamers.dat : 원본으로 되돌림' 'Green'
-        } elseif ($Manifest.files.'radicaldreamers.dat' -and $cur -eq $Manifest.files.'radicaldreamers.dat'.sha256) {
+        } elseif (Test-Ours $made 'radicaldreamers.dat' $cur) {
             $left++; Say "  data\radicaldreamers.dat : 백업이 없습니다. Steam에서 '게임 파일 무결성 확인'으로 되돌려 주세요." 'Yellow'
         }
     }
@@ -595,6 +737,8 @@ $Manifest = Get-Content -LiteralPath (Join-Path $payload 'manifest.json') -Raw -
 $Spec = Get-Content -LiteralPath (Join-Path $payload 'opencross_patch.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $RdSpec = $null
 if (Test-Path -LiteralPath (Join-Path $payload 'rd_exe_patch.json')) { $RdSpec = Get-Content -LiteralPath (Join-Path $payload 'rd_exe_patch.json') -Raw -Encoding UTF8 | ConvertFrom-Json }
+if ($Mode -eq 'install' -and -not $Manifest.patches) { Fail "이 설치기와 맞지 않는 payload 입니다 (manifest.json 에 patches 가 없음). 압축을 새로 풀어 주세요." }
 try {
     if ($Mode -eq 'install') { Install-Patch } else { Uninstall-Patch }
 } catch { Fail $_.Exception.Message }
+finally { if (Test-Path -LiteralPath $Work) { Remove-Item -LiteralPath $Work -Recurse -Force -ErrorAction SilentlyContinue } }

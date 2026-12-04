@@ -22,8 +22,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-   The font decryption in tools/rd_kr.cs (class RdCrypt) is ported from
-   tools/rdcrypt.py of https://github.com/shk-game-kr-translation/chronocross-kr,
+   The font decryption in tools/rd_kr.cs and tools/kr_patch.cs (class RdCrypt)
+   is ported from tools/rdcrypt.py of
+   https://github.com/shk-game-kr-translation/chronocross-kr,
    which is under the MIT License:
 
    Copyright (c) 2026 shk-game-kr-translation

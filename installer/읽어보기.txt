@@ -3,7 +3,8 @@
 준비 (권장)
   OpenCross: github.com/sp-hy/OpenCross/releases 에서 opencross.exe 와 XINPUT9_1_0.dll 을 받아
   게임 폴더에 넣습니다. XINPUT9_1_0.dll 은 공식 런처에 OPENCROSS 버튼을 추가합니다.
-  조작 안내 이미지, 오프닝·엔딩 자막 영상, 배경의 글씨, 한글 이름 입력은 OpenCross에서만 나옵니다.
+  시작할 때의 주의 화면, 조작 안내 이미지, 오프닝·엔딩 자막 영상, 배경의 글씨, 한글 이름 입력은
+  OpenCross에서만 나옵니다.
 
 설치
   1. 게임(런처 포함)과 OpenCross를 모두 종료합니다.
@@ -25,12 +26,15 @@
       RADICALDREAMERS.exe      : 런처 언어가 日本語 일 때 번역 글과 한글 글꼴을 쓰게, 메뉴 문구
       공식 런처 설정           : 예전 판(0.1.3~0.1.4)이 넣은 RDLangKR 줄을 지움
   - OpenCross가 있으면
-      mods\ChronoCrossKorean : 조작 안내 이미지, 배경의 글씨(촌장 집 족자),
+      mods\ChronoCrossKorean : 시작할 때의 주의 화면, 조작 안내 이미지, 배경의 글씨(촌장 집 족자),
                                오프닝 시·엔딩 글 자막 영상(설치할 때 이 PC에서 만듭니다)
       opencross.ini          : 언어 jp, 모드 켜기
       opencross.exe          : 메뉴·전투 명령·이름 입력의 일본어, 설정 창(Esc)의 영어를 한국어로
 
 참고
+  - 패치에는 게임 파일이 들어 있지 않습니다. 설치할 때 이 PC의 원본 게임 파일로 한국어판
+    lang.dat·font.dat·radicaldreamers.dat 과 OpenCross 모드의 hd.dat·ui.dat 을 만듭니다. 1분쯤 걸립니다.
+    (Windows에 들어 있는 .NET Framework 4 를 씁니다. 원본은 부분마다 해시로 확인합니다.)
   - 오프닝·엔딩 자막 영상은 패치에 들어 있지 않습니다. OpenCross가 있으면 설치할 때 게임의 영상
     파일(data\movie.dat)로 이 PC에서 만듭니다. PC에 따라 몇 분 걸리고, 그동안 창을 닫지 마세요.
     (임시 폴더에 700 MB쯤 빈 공간이 필요하고, 끝나면 지웁니다.)
@@ -49,7 +53,9 @@
   - RADICAL DREAMERS의 주인공 이름은 세르쥬로 고정입니다. 이름 입력 화면에서 바꿔도 대사에는
     세르쥬로 나옵니다. 시작할 때 나오는 조작 안내 그림과 이름 입력 화면의 글자판은 영어로 남습니다.
   - 게임 업데이트로 원본 파일이 바뀌면 설치가 멈춥니다. 새 패치를 받아 주세요.
-    (RADICAL DREAMERS 파일만 바뀌었으면 RD만 건너뛰고 나머지는 설치합니다.)
+    (RADICAL DREAMERS 파일만 바뀌었으면 RD만 건너뛰고 나머지는 설치합니다. data\hd.dat 만
+    바뀌었으면 OpenCross 모드의 hd.dat 만 건너뜁니다: 조작 안내 이미지와 배경 글씨가 일본어로 남습니다.
+    data\ui.dat 이면 ui.dat 만 건너뛰고, 시작할 때의 주의 화면이 일본어로 남습니다.)
   - "Windows의 PC 보호" 창이 뜨면 [추가 정보] > [실행]을 누르세요.
     내려받은 zip 파일의 속성에서 '차단 해제'를 체크한 뒤 압축을 풀면 이 창이 뜨지 않습니다.
 
@@ -57,5 +63,5 @@
          엔딩 영상의 글은 hospi0 번역에 없어 PC판 패치에서 새로 옮겼습니다.
          RADICAL DREAMERS: shk-game-kr-translation (github.com/shk-game-kr-translation/chronocross-kr,
          CC BY-NC-SA 4.0: creativecommons.org/licenses/by-nc-sa/4.0/)
-글꼴   : 나눔스퀘어라운드·나눔명조 (네이버), Neo둥근모
+글꼴   : 나눔스퀘어라운드·나눔명조 (네이버), Neo둥근모, 본고딕 (Noto Sans KR: 시작 주의 화면)
 OpenCross : sp-hy (github.com/sp-hy/OpenCross)

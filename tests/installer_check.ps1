@@ -5,15 +5,23 @@
 # The made-up game folder (%TEMP%\ChronoCrossKorean_installer_check\game) gets the game's original lang.dat, font.dat,
 # radicaldreamers.dat and RADICALDREAMERS.exe from backup\, a second copy of that exe standing for opencross.exe (so the
 # installer goes through its OpenCross steps: the mod folder, opencross.ini, the movies), and a launcher config.ini of
-# its own. The installer that runs is a copy with one line changed: where it asks Windows for the Documents folder it
-# gets the made-up one, so the player's own launcher settings stay as they are.
+# its own. For a package that makes the mod's hd.dat and ui.dat from the game's, its data\hd.dat and data\ui.dat hold the
+# members of the game's archive that the patch reads (from the game: -GameDir, or found through Steam; without the game
+# it has neither and the installer is expected to leave them out of the mod). The installer that runs is a copy with one
+# line changed: where it asks Windows for the Documents folder it gets the made-up one, so the player's own launcher
+# settings stay as they are.
 #
 # Checked (by the files and their hashes, not by what the installer prints):
-#   install -NoMovie   every data file is the package's, the originals are kept, the mod folder is complete,
-#                      config.ini and opencross.ini are set; a second install rewrites nothing
+#   install -NoMovie   every data file is the package's (a package that carries patches: made from the original, the
+#                      same as when the package was built, and noted in state.json), the originals are kept, the mod
+#                      folder is complete, config.ini and opencross.ini are set; a second install rewrites nothing
+#   the game's hd.dat, ui.dat  one the patch does not know: that archive of the mod is left out (the other is not), the
+#                      log says why; made again with the right one
 #   the movie step     without the game's bink2w32.dll and movie.dat, with a movie.dat that is a ZIP of other files and
 #                      with one that is no ZIP at all: skipped, no movie and no temporary file left behind
 #   uninstall          every original is back, the mod and backup folders are gone, the settings are as before
+#   unknown data file  a data\lang.dat that is neither the original nor the patch's, and no backup: the installer stops
+#                      and writes nothing
 #   -From <package>    that earlier package is installed first and this one over it (an update): its movies are kept
 #   -Movies            (several minutes; needs the game for data\movie.dat and bink2w32.dll) the movies are made, kept
 #                      by a second install, and made again, the same pictures and sound, when one is deleted
@@ -33,6 +41,7 @@ $config = Join-Path $docs "My Games\$GameName\Steam\1\config.ini"
 $mod = Join-Path $game "mods\$ModName"
 $bak = Join-Path $game "${ModName}_backup"
 $movieWork = Join-Path ([IO.Path]::GetTempPath()) 'ChronoCrossKorean_movie'
+$patchWork = Join-Path ([IO.Path]::GetTempPath()) 'ChronoCrossKorean_patch'
 $Ascii = [Text.Encoding]::ASCII
 $script:passed = 0; $script:failed = 0
 
@@ -137,12 +146,39 @@ function Find-Game {
         }
     } catch { }
     $cands.Add("C:\Program Files (x86)\Steam\steamapps\common\$GameName")
-    foreach ($c in $cands) { if (Test-Path -LiteralPath (Join-Path $c 'data\movie.dat')) { return $c } }
+    foreach ($c in $cands) { if (Test-Path -LiteralPath (Join-Path $c 'data\hd.dat')) { return $c } }
     return ''
+}
+
+# the members of the game's data\<archive> that a package's <archive>.krp reads (hd.dat, ui.dat), in an archive of their
+# own; -Spoil: the first of them with other content
+function New-MiniDat([string]$dest, [string]$krp, [string]$real, [switch]$Spoil) {
+    $b = [IO.File]::ReadAllBytes($krp)
+    if ($Ascii.GetString($b, 0, 8) -ne 'KRPATCH1') { throw "$krp is not a patch" }
+    $head = [Text.Encoding]::UTF8.GetString($b, 12, [BitConverter]::ToInt32($b, 8)) | ConvertFrom-Json
+    if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Force }
+    $src = [IO.Compression.ZipFile]::OpenRead($real)
+    $z = [IO.Compression.ZipFile]::Open($dest, 'Create')
+    try {
+        $first = $true
+        foreach ($m in $head.members) {
+            $e = $src.GetEntry($m.from)
+            if (-not $e) { throw "$real has no member $($m.from)" }
+            $n = $z.CreateEntry($m.from, [IO.Compression.CompressionLevel]::Optimal)
+            $n.LastWriteTime = $e.LastWriteTime
+            $o = $n.Open()
+            try {
+                if ($Spoil -and $first) { $x = $Ascii.GetBytes('not the game''s file'); $o.Write($x, 0, $x.Length) }
+                else { $i = $e.Open(); try { $i.CopyTo($o) } finally { $i.Dispose() } }
+            } finally { $o.Dispose() }
+            $first = $false
+        }
+    } finally { $z.Dispose(); $src.Dispose() }
 }
 
 # the files a package's installer leaves in the game folder
 function Test-Installed($man, $rd, [string]$label) {
+    if ($man.patches) { Test-MadeInstall $man $rd $label; return }
     foreach ($n in 'lang.dat', 'font.dat', 'radicaldreamers.dat') {
         Check "$label data\$n is the package's" ((Sha (Join-Path $game "data\$n")) -eq $man.files.$n.sha256)
         Check "$label the original $n is kept" ((Test-Path -LiteralPath (Join-Path $bak "data\$n")) -and (Sha (Join-Path $bak "data\$n")) -eq $orig[$n])
@@ -163,9 +199,49 @@ function Test-Installed($man, $rd, [string]$label) {
     Check "$label state.json says version $($man.version)" ((Read-Json (Join-Path $bak 'state.json')).version -eq $man.version)
 }
 
+# a package that carries patches: each file made from the original, the same as what the package made from it when it
+# was built (made_sha256: this PC's .NET compresses as it did then), and noted in state.json
+function Test-MadeInstall($man, $rd, [string]$label) {
+    $st = Read-Json (Join-Path $bak 'state.json')
+    foreach ($n in 'lang.dat', 'font.dat', 'radicaldreamers.dat') {
+        $cur = Sha (Join-Path $game "data\$n")
+        Check "$label data\$n is made from the original, as when the package was built" ($cur -eq $man.patches.$n.made_sha256)
+        Check "$label state.json notes data\$n as made by this patch" ($st.made.$n -eq "$($man.files.($man.patches.$n.patch).sha256):$cur")
+        Check "$label the original $n is kept" ((Test-Path -LiteralPath (Join-Path $bak "data\$n")) -and (Sha (Join-Path $bak "data\$n")) -eq $orig[$n])
+    }
+    Check "$label RADICALDREAMERS.exe is the exe the package describes" ((Sha (Join-Path $game 'RADICALDREAMERS.exe')) -eq $rd.patched_sha256)
+    Check "$label the original RADICALDREAMERS.exe is kept" ((Test-Path -LiteralPath (Join-Path $bak 'RADICALDREAMERS.exe')) -and (Sha (Join-Path $bak 'RADICALDREAMERS.exe')) -eq $orig['RADICALDREAMERS.exe'])
+    $bad = @()
+    foreach ($n in 'lang.dat', 'font.dat') {
+        $p = Join-Path $mod $n
+        if (-not (Test-Path -LiteralPath $p) -or (Sha $p) -ne (Sha (Join-Path $game "data\$n"))) { $bad += "$n (the same as data\$n)" }
+    }
+    $p = Join-Path $mod 'mod.ini'
+    if (-not (Test-Path -LiteralPath $p) -or (Sha $p) -ne $man.files.'mod.ini'.sha256) { $bad += 'mod.ini' }
+    $want = @('lang.dat', 'font.dat', 'mod.ini')
+    foreach ($n in $ModDats) {
+        if (-not $man.patches.$n) { continue }
+        $p = Join-Path $mod $n
+        if ($modKnown -notcontains $n) { if (Test-Path -LiteralPath $p) { $bad += "$n (the game has none)" }; continue }
+        $want += $n
+        if (-not (Test-Path -LiteralPath $p) -or (Sha $p) -ne $man.patches.$n.made_sha256) { $bad += "$n (made from the game's)" }
+        elseif ($st.made.$n -ne "$($man.files.($man.patches.$n.patch).sha256):$(Sha $p)") { $bad += "$n (in state.json)" }
+    }
+    $other = @(Get-ChildItem -LiteralPath $mod -File | Where-Object { $want -notcontains $_.Name -and $_.Extension -ne '.mp4' })
+    if ($other) { $bad += 'nothing else: ' + (($other | ForEach-Object { $_.Name }) -join ', ') }
+    Check "$label the mod folder has $($want -join ', ')$(if ($bad) { ': not ' + ($bad -join ', ') })" ($bad.Count -eq 0)
+    $c = [IO.File]::ReadAllText($config)
+    Check "$label config.ini: Language=5, the other lines as they were" ($c -match '(?m)^Language=5\r?$' -and $c -match '(?m)^Voice=5\r?$' -and $c -match '(?m)^WindowMode=0\r?$')
+    $i = [IO.File]::ReadAllText((Join-Path $game 'opencross.ini'))
+    Check "$label opencross.ini: Language=jp and the mod switched on" ($i -match '(?m)^Language=jp\r?$' -and $i -match "(?m)^$ModName=1,all\r?$")
+    Check "$label state.json says version $($man.version)" ($st.version -eq $man.version)
+    Check "$label no file being made (*.tmp) is left" (@(Get-ChildItem -LiteralPath $game -Recurse -File -Filter '*.tmp').Count -eq 0)
+}
+
 function Test-NoLeftovers([string]$label) {
     Check "$label no unfinished movie (*.tmp.mp4) in the mod folder" (@(Get-ChildItem -LiteralPath $mod -Filter '*.tmp.mp4' -ErrorAction SilentlyContinue).Count -eq 0)
     Check "$label the temporary movie folder is gone" (-not (Test-Path -LiteralPath $movieWork))
+    Check "$label the temporary patch folder is gone" (-not (Test-Path -LiteralPath $patchWork))
 }
 
 function New-Zip([string]$path, [string]$member) {
@@ -199,6 +275,20 @@ New-Item -ItemType Directory -Force -Path (Split-Path -Parent $config) | Out-Nul
 $config0 = "Language=1`r`nVoice=5`r`nRDLangKR=0`r`nWindowMode=0`r`n"
 [IO.File]::WriteAllText($config, $config0, $Ascii)
 $standIn = Sha (Join-Path $game 'opencross.exe')
+# data\hd.dat, data\ui.dat: what the package's patches of the mod's archives read of the game's (when the game is here)
+$ModDats = @('hd.dat', 'ui.dat')
+$modKnown = @()
+$modKrp = @{}
+$real = Find-Game
+foreach ($n in $ModDats) {
+    if (-not ($man.patches -and $man.patches.$n)) { continue }
+    $modKrp[$n] = Join-Path $Package "payload\$($man.patches.$n.patch)"
+    if ($real) {
+        New-MiniDat (Join-Path $game "data\$n") $modKrp[$n] (Join-Path $real "data\$n")
+        $modKnown += $n
+        Write-Host "data\$n for the test: the members the patch reads, from $real\data\$n"
+    } else { Write-Host "no game found (-GameDir): the made-up game has no data\$n, and the mod is expected to have none" -ForegroundColor Yellow }
+}
 Write-Host "package: $Package (version $($man.version))"
 Write-Host "game folder for the test: $game"
 $new = New-Installer $Package 'new'
@@ -238,6 +328,32 @@ Check 'the installer ends with 0' ((Invoke-Installer $new 'install' @('-NoMovie'
 $touched = @($watch | Where-Object { (Stamp $_) -ne $before[$_] } | ForEach-Object { $_.Substring($game.Length + 1) })
 Check "no file is written a second time$(if ($touched) { ': ' + ($touched -join ', ') })" ($touched.Count -eq 0)
 Test-Installed $man $rd '[again]'
+Test-NoLeftovers '[again]'
+
+# ---------------------------------------------------------------- the game's hd.dat / ui.dat is not the one the patch knows
+foreach ($n in $modKnown) {
+    Section "the game's data\$n has a member the patch does not know: the mod's $n is left out"
+    $datGame = Join-Path $game "data\$n"
+    New-MiniDat $datGame $modKrp[$n] (Join-Path $real "data\$n") -Spoil
+    Remove-Item -LiteralPath (Join-Path $mod $n) -Force
+    $log = Join-Path $bak 'patch_log.txt'
+    if (Test-Path -LiteralPath $log) { Remove-Item -LiteralPath $log -Force }
+    $watch = @('data\lang.dat', 'data\font.dat', 'data\radicaldreamers.dat') | ForEach-Object { Join-Path $game $_ }
+    $watch += @($modKnown | Where-Object { $_ -ne $n } | ForEach-Object { Join-Path $mod $_ })
+    $before = @{}; foreach ($p in $watch) { $before[$p] = Stamp $p }
+    Check 'the installer ends with 0' ((Invoke-Installer $new 'install' @('-NoMovie')) -eq 0)
+    Check "no $n in the mod folder" (-not (Test-Path -LiteralPath (Join-Path $mod $n)))
+    Check "no $n being made is left" (-not (Test-Path -LiteralPath (Join-Path $mod "$n.tmp")))
+    $why = @(if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log -Encoding UTF8 | Where-Object { $_ -like '!!*' } })
+    Check "the log says why: $($why -join ' / ')" ($why.Count -gt 0)
+    Check "the data files$(if ($modKnown.Count -gt 1) { ' and the mod''s other archive' }) are not written again" (@($watch | Where-Object { (Stamp $_) -ne $before[$_] }).Count -eq 0)
+    Test-NoLeftovers ''
+
+    Section "the game's data\$n as the patch knows it again"
+    New-MiniDat $datGame $modKrp[$n] (Join-Path $real "data\$n")
+    Check 'the installer ends with 0' ((Invoke-Installer $new 'install' @('-NoMovie')) -eq 0)
+    Test-Installed $man $rd "[$n]"
+}
 
 # ---------------------------------------------------------------- the movie step when the movies cannot be made
 Get-Mp4 | Remove-Item -Force
@@ -266,8 +382,7 @@ Remove-Item -LiteralPath (Join-Path $game 'data\movie.dat'), (Join-Path $game 'b
 
 # ---------------------------------------------------------------- the movies for real
 if ($Movies) {
-    $real = Find-Game
-    if (-not $real -or -not (Test-Path -LiteralPath (Join-Path $real 'bink2w32.dll'))) { throw '-Movies needs the game (data\movie.dat, bink2w32.dll): pass -GameDir <game folder>' }
+    if (-not $real -or -not (Test-Path -LiteralPath (Join-Path $real 'bink2w32.dll')) -or -not (Test-Path -LiteralPath (Join-Path $real 'data\movie.dat'))) { throw '-Movies needs the game (data\movie.dat, bink2w32.dll): pass -GameDir <game folder>' }
     Section "the movies, from $real\data\movie.dat"
     Copy-Item -LiteralPath (Join-Path $real 'bink2w32.dll') -Destination (Join-Path $game 'bink2w32.dll')
     Copy-Item -LiteralPath (Join-Path $real 'data\movie.dat') -Destination (Join-Path $game 'data\movie.dat')
@@ -320,6 +435,20 @@ $c = [IO.File]::ReadAllText($config)
 Check 'config.ini: Language=1 again, the other lines as they were' ($c -match '(?m)^Language=1\r?$' -and $c -match '(?m)^Voice=5\r?$' -and $c -match '(?m)^WindowMode=0\r?$' -and -not ($c -match '(?m)^RDLangKR='))
 $i = [IO.File]::ReadAllText((Join-Path $game 'opencross.ini'))
 Check 'opencross.ini: Language=en again, no line for the mod' ($i -match '(?m)^Language=en\r?$' -and -not ($i -match "(?m)^$ModName="))
+Test-NoLeftovers ''
+
+# ---------------------------------------------------------------- a data file the package does not know, and no backup
+Section 'install over a data\lang.dat that is neither the original nor the patch''s (no backup): the installer stops'
+$langPath = Join-Path $game 'data\lang.dat'
+[IO.File]::WriteAllBytes($langPath, $Ascii.GetBytes('not the game''s lang.dat'))
+$watch = @('data\lang.dat', 'data\font.dat', 'data\radicaldreamers.dat', 'RADICALDREAMERS.exe', 'opencross.exe', 'opencross.ini') | ForEach-Object { Join-Path $game $_ }
+$before = @{}; foreach ($p in $watch) { $before[$p] = Stamp $p }
+Check 'the installer ends with 1' ((Invoke-Installer $new 'install' @('-NoMovie')) -eq 1)
+Check 'no file is written' (@($watch | Where-Object { (Stamp $_) -ne $before[$_] }).Count -eq 0)
+Check 'no backup folder and no mod folder' (-not (Test-Path -LiteralPath $bak) -and -not (Test-Path -LiteralPath $mod))
+Check 'config.ini is as it was' ([IO.File]::ReadAllText($config) -match '(?m)^Language=1\r?$')
+Test-NoLeftovers ''
+Copy-Item -LiteralPath (Join-Path $root 'backup\lang.dat') -Destination $langPath -Force
 
 Write-Host ''
 Write-Host ("{0} checks passed, {1} failed" -f $script:passed, $script:failed) -ForegroundColor $(if ($script:failed) { 'Red' } else { 'Green' })

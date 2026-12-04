@@ -6,9 +6,9 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
 
 ## 내려받기
 
-공개 설치 파일은 아직 없습니다. 지금의 설치 파일(아래 '빌드와 배포'의 `dist\ChronoCrossKorean`)에는 게임 파일을 고친 `lang.dat`·`font.dat`·`hd.dat`·`radicaldreamers.dat` 이 들어 있어 공개 배포할 수 없습니다. 0.1.5의 영상처럼 이 파일들도 설치하는 PC의 게임 파일로 만들게 바꾸기 전까지는 직접 빌드해야 합니다.
+공개 설치 파일은 아직 올리지 않았습니다. 그때까지는 직접 빌드합니다(아래 '빌드와 배포').
 
-0.1.5부터 패치에 영상 파일이 없습니다. 오프닝·엔딩 자막 영상은 설치할 때 그 PC의 게임 파일로 만듭니다.
+설치 파일에는 게임 파일이 들어 있지 않습니다. 바꾸는 게임 파일(`lang.dat`·`font.dat`·`radicaldreamers.dat`, OpenCross 모드의 `hd.dat`·`ui.dat`)과 오프닝·엔딩 자막 영상은 설치할 때 그 PC의 게임 파일로 만듭니다. 패키지에는 새로 넣는 부분(한국어 글, 한글 글꼴, 한국어 그림)과, 나머지를 원본의 어디에서 가져올지 적은 패치만 있습니다(약 14 MB).
 
 ### 설치
 
@@ -50,7 +50,7 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
 
 - [CHRONO CROSS: THE RADICAL DREAMERS EDITION (Steam)](https://store.steampowered.com/app/1133760/)
 - (권장) [OpenCross](https://github.com/sp-hy/OpenCross/releases): `opencross.exe` 와 `XINPUT9_1_0.dll` 을 게임 폴더에 넣습니다.
-  - 조작 안내 이미지, 오프닝·엔딩 자막, 배경의 글씨, 메뉴 한국어, 한글 이름 입력은 OpenCross에서만 나옵니다.
+  - 시작할 때의 주의 화면, 조작 안내 이미지, 오프닝·엔딩 자막, 배경의 글씨, 메뉴 한국어, 한글 이름 입력은 OpenCross에서만 나옵니다.
   - `XINPUT9_1_0.dll` 은 공식 런처에 OPENCROSS 버튼을 추가합니다. 그래서 Steam의 플레이 버튼으로 OpenCross를 켤 수 있습니다.
     - 게임 파일은 바꾸지 않고, 지우면 버튼이 사라집니다.
     - 이 파일만 빠졌다면 OpenCross 안에서 Esc > Update 탭으로도 설치할 수 있습니다.
@@ -61,9 +61,9 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
 
 - [Python 3.12](https://www.python.org/downloads/): `pip install numpy pillow fonttools`
 - [나눔스퀘어라운드](https://hangeul.naver.com/fonts/search?f=nanum#): B·EB 굵기를 설치합니다. 대사·메뉴 글꼴의 한글 모양입니다.
-- [Noto Sans KR](https://fonts.google.com/noto/specimen/Noto+Sans+KR): 대체 글꼴, 마지막 영상(`final`) 자막
+- [Noto Sans KR](https://fonts.google.com/noto/specimen/Noto+Sans+KR): 대체 글꼴, 마지막 영상(`final`) 자막, 시작 주의 화면(Black·Medium 굵기)
 - [Noto Serif KR](https://fonts.google.com/noto/specimen/Noto+Serif+KR): 오프닝·엔딩(`b28end`) 자막
-- 오프닝·엔딩 영상(`tools\movie_kr.ps1`)과 배경 글씨(`tools\room_kr.ps1`), RADICAL DREAMERS(`tools\rd_kr.ps1`), 설치 파일(`tools\make_package.ps1`)은 Python 없이 게임과 Windows(.NET Framework, Media Foundation)만 씁니다.
+- 오프닝·엔딩 영상(`tools\movie_kr.ps1`)과 배경 글씨(`tools\room_kr.ps1`), 시작 주의 화면(`tools\img_notice.ps1`), RADICAL DREAMERS(`tools\rd_kr.ps1`), 설치 파일(`tools\make_package.ps1`)은 Python 없이 게임과 Windows(.NET Framework, Media Foundation)만 씁니다.
 - [RAD Video Tools](https://www.radgametools.com/bnkdown.htm): 이제 필요 없습니다. 0.1.4까지 오프닝 영상을 만들던 방식(`tools\movie_poem.py`, `tools\movie_encode.ps1`)에서만 썼습니다.
 - [Neo둥근모](https://github.com/neodgm/neodgm): `fonts\neodgm` 에 포함(OFL). 작은 글꼴의 한글입니다.
 - [나눔명조](https://hangeul.naver.com/fonts/search?f=nanum#) ExtraBold: `fonts\nanummyeongjo` 에 포함(OFL, shk 저장소의 사본). RADICAL DREAMERS 글꼴의 한글입니다.
@@ -73,12 +73,12 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
 
 자세한 것은 [`LICENSE`](LICENSE)에 있습니다.
 
-- **코드**(`tools/`, `installer/`, `tests/`): MIT. `tools/rd_kr.cs` 의 글꼴 암호 풀기(`RdCrypt`)는 shk 저장소의 `tools/rdcrypt.py`(MIT)를 옮긴 것이라 그 저작권·허락 문구도 함께 적었습니다.
+- **코드**(`tools/`, `installer/`, `tests/`): MIT. `tools/rd_kr.cs`·`tools/kr_patch.cs` 의 글꼴 암호 풀기(`RdCrypt`)는 shk 저장소의 `tools/rdcrypt.py`(MIT)를 옮긴 것이라 그 저작권·허락 문구도 함께 적었습니다.
 - **크로노 크로스 한국어:** hospi0의 번역을 PC판으로 옮겨 씁니다. hospi0의 번역 표는 이 저장소에 없고, 하위 모듈 `hospi0/` 이 hospi0 저장소의 커밋 `3653125`(v0.91)를 가리킵니다. `text/override.tsv`·`tools/ui_overrides.py` 의 대사 130줄도 그 번역을 PC판 문구에 맞춰 고친 것입니다. 이 저장소의 라이선스는 hospi0의 번역에 미치지 않습니다.
 - **RADICAL DREAMERS 번역**(`text/rd/`, `text/rd_fix.json`): CC BY-NC-SA 4.0(shk-game-kr-translation). 출처를 밝히고 비영리로, 고친 것은 같은 라이선스로 배포합니다(`text/rd/README.md`).
 - **OpenCross 문자열표**(`text/oc_*.tsv`): 원문이 OpenCross(GPL-3.0)의 문자열이라 GPL-3.0을 따릅니다.
 - **글꼴**(`fonts/`): SIL OFL 1.1
-- **게임:** 게임 파일과 원문 대사는 이 저장소에 없습니다. 원문을 가리켜야 하는 곳은 짧은 UI 낱말이나 원문의 해시(`text/rd/` 의 `jh`·`eh`, `text/movie_kr.tsv` 의 `jh`)만 씁니다. 빌드는 각자의 게임 파일로 합니다(`tools\setup.py`).
+- **게임:** 게임 파일과 원문 대사는 이 저장소에 없습니다. 설치 파일에도 게임 파일은 없고, 설치할 때 그 PC의 게임 파일로 만듭니다(아래 '빌드와 배포'). 원문을 가리켜야 하는 곳은 짧은 UI 낱말이나 원문의 해시(`text/rd/` 의 `jh`·`eh`, `text/movie_kr.tsv` 의 `jh`)만 씁니다. 빌드는 각자의 게임 파일로 합니다(`tools\setup.py`).
 
 ## 상태 (0.1.5, 2026-12-04)
 
@@ -104,6 +104,7 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
     - 아직 못 본 것(0.1.5): 타이틀 화면(부제 그림, 처음부터·이어서 하기), 조작 안내 그림, 선택지, 기울임 대사, 저장·불러오기, 종료 확인 창
 - **글꼴:** 나눔스퀘어라운드(큰 글꼴)와 Neo둥근모(작은 글꼴)를 썼습니다.
 - **OpenCross (확인한 버전 v0.8.3):**
+  - 시작 주의 화면 2장(무단 배포 주의, 미성년자 안내: 모드의 `ui.dat`, `tools\img_notice.ps1`). 공식 실행 파일도 같은 그림을 띄우지만 그쪽은 일본어 그대로입니다.
   - 조작 안내 이미지, 상태 표시 이미지
   - 자막 영상 3개: 오프닝 `a01op`(시 2연, 12줄), 엔딩 `b28end`(엔딩의 글 3연, 18줄), `final`(마지막 글 4줄)의 일본어 글을 지우고 한국어로 얹습니다. 엔딩의 글은 hospi0 번역에 없어 새로 옮겼습니다(`text/movie_kr.tsv`).
     - 0.1.5부터 영상은 패치에 넣지 않고 설치할 때 만듭니다. 패키지에는 한국어 줄을 그린 그림(`payload\movie\<영상>.layers`, 합쳐 1 MB 미만)과 만드는 프로그램의 소스(`movie_kr.cs`)만 있습니다. 설치기가 그 PC의 `csc.exe`(.NET Framework)로 컴파일해 게임의 `data\movie.dat` 에서 여섯 언어판을 꺼내 만듭니다.
@@ -116,8 +117,7 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
   - 공식 실행 파일용 안내 이미지·영상·배경: `hd.dat` 재포장과 Bink 2 인코더 라이선스가 필요합니다.
   - 엔딩 영상·족자 번역 검수, 배경 글씨 더 찾기, 클래식(SD) 모드, 실제 플레이 점검
   - RADICAL DREAMERS: 0.1.5에서 아직 못 본 화면(타이틀, 선택지, 기울임 대사, 저장·불러오기) 확인, 조작 안내 그림, 번역 검수(shk 시트 7,719줄 중 검수 표시는 52줄)
-  - 설치할 때 만드는 영상: 다른 PC(다른 Windows·CPU)에서도 같은 그림이 나오는지, 걸리는 시간
-  - 공개 설치 파일: `lang.dat`·`font.dat`·`hd.dat`·`radicaldreamers.dat` 도 설치하는 PC의 게임 파일로 만들기(위 '내려받기')
+  - 설치할 때 만드는 파일(게임 파일, 영상): 다른 PC(다른 Windows·CPU)에서도 같은 결과가 나오는지, 걸리는 시간
 
 ## 폴더
 
@@ -130,13 +130,13 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
 | `text/rd/` | RADICAL DREAMERS 번역 시트(shk-game-kr-translation, CC BY-NC-SA 4.0, `text/rd/README.md`) |
 | `fonts/neodgm/` | Neo둥근모(OFL) |
 | `fonts/nanummyeongjo/` | 나눔명조 ExtraBold(OFL): RADICAL DREAMERS 글꼴의 한글 |
-| `tests/` | OpenCross 화면 점검 스크립트(`run_route.ps1`, `routes/*.txt`), RADICAL DREAMERS 화면 점검(`rd_check.ps1`), 설치기 점검(`installer_check.ps1`) |
+| `tests/` | OpenCross 화면 점검 스크립트(`run_route.ps1`, `routes/*.txt`, 시작 화면 `boot_shots.ps1`), RADICAL DREAMERS 화면 점검(`rd_check.ps1`), 설치기 점검(`installer_check.ps1`) |
 
 저장소에 넣지 않는 폴더(`.gitignore`):
 - `backup/` `orig/`: 게임 원본과 그 압축 해제본. `tools\setup.py` 로 만듭니다(RADICAL DREAMERS 원본은 `tools\rd_kr.ps1`).
 - `build/`: 빌드 결과
 - `work/`: 0.1.4까지 오프닝 영상 프레임을 풀던 작업 폴더
-- `dist/`: 설치 파일 패키지(게임 파일을 고친 것이 들어 있어 올리지 않습니다)
+- `dist/`: 설치 파일 패키지(빌드 결과)
 - `ps1/`: 하위 모듈 대신 hospi0의 번역 표 사본을 둘 때(`ps1/tsv/`). 표에 게임의 일본어 원문이 있어 올리지 않습니다.
 - `ext/`: RAD Video Tools 등 외부 프로그램(지금은 쓰지 않음)
 - `fonts/` 의 `neodgm/`·`nanummyeongjo/` 밖: 재배포할 수 없는 사물놀이체(`fonts/Callifont_Samulnori/`, 직접 받습니다)와 견줘 본 후보 글꼴
@@ -159,6 +159,7 @@ python -I tools\cc_font.py
 python -I tools\cc_pack.py
 python -I tools\img_status.py
 python -I tools\img_guide.py build
+powershell -ExecutionPolicy Bypass -File tools\img_notice.ps1
 powershell -ExecutionPolicy Bypass -File tools\oc_exe_patch.ps1
 ```
 
@@ -169,6 +170,11 @@ powershell -ExecutionPolicy Bypass -File tools\oc_exe_patch.ps1
 - `cc_pack.py`: `build\lang.dat` 를 만듭니다.
   - 그다음 `python -I tools\text_check.py --rd` 로 만든 글을 원문과 견줘 봅니다(아래 '확인 방법').
 - `img_status.py`, `img_guide.py build`: `build\hd\*`(상태 표시와 조작 안내 이미지)를 만듭니다.
+- `img_notice.ps1`: 게임을 켜면 처음 나오는 주의 화면 2장(`data\ui.dat` 의 `notice.png`, `notice2.png`)의 한국어판 `build\ui\*.png` 를 만듭니다. 전후 비교: `build\report\notice_preview.png`. Python 없이 돕니다.
+  - 일본어 글만 검게 지우고 그 자리에 한국어를 그립니다. 제목은 같은 색·높이·가운데 맞춤으로 그리고(첫 장은 경고 표지를 글과 함께 옮김), 본문은 같은 색·줄 간격·정렬로 그립니다. 위아래 선과 빛번짐은 원본 그대로입니다. 지울 줄의 위아래 끝이 원본에서 검지 않으면(다른 그림이면) 멈춥니다.
+  - 원본 그림은 PNG를 직접 풀어 읽습니다(GDI+는 `pHYs` 해상도로 크기를 바꾸고 `gAMA` 를 적용할 수 있음). 결과는 원본과 같은 헤더·청크·줄 필터로 씁니다.
+  - 글꼴: 본고딕(Noto Sans KR Black·Medium, OFL). 일본어 원본 글꼴과 같은 계열입니다. 이 글꼴은 빌드하는 PC에만 있으면 됩니다(패키지에는 그림의 화소 차이만 들어감).
+  - 한국어 문장은 스크립트 맨 위에 있습니다. `_` 는 줄을 바꾸지 않는 빈칸입니다.
 - `oc_exe_patch.ps1`: `build\opencross\opencross_patch.json`(설치기가 사용자의 `opencross.exe` 에 적용하는 명세)과 시험용 `build\opencross\opencross.exe` 를 만듭니다. Python 없이 돕니다.
   - 기준 원본: `backup\opencross_0.8.3.exe`(설치기가 게임 폴더 `ChronoCrossKorean_backup\opencross_<해시>.exe` 에 보관한 원본을 복사). 다른 판은 `-Original <exe>`.
   - 문자열은 제자리에서 바꿉니다: 한국어 UTF-8이 원래 바이트 안에 들어가야 하고, 넘치면 `!! too long (n > m bytes)` 로 알려 줍니다. 영어 칸이 `…` 로 끝나면 그렇게 시작하는 문자열 하나를 뜻합니다(긴 도움말). 자리표시자(`%s`, `{}`)는 순서대로 남겨야 합니다(끝의 복수형 `s` 는 빼도 됩니다).
@@ -206,7 +212,7 @@ powershell -ExecutionPolicy Bypass -File tools\room_kr.ps1
   - 줄이 `bottom` 을 넘으면 그 줄을 작게 씁니다.
   - `keep`·다른 줄·종이 가장자리에 `margin`(기본 3) 안으로 다가가는 음절은 옆으로 가장 적게 비킵니다. 비킬 자리가 없으면 빌드가 멈춥니다.
 - 설정(방, 층, 종이 테두리, 그대로 둘 곳, 글꼴, 줄마다 자리·크기·간격·아랫선·기울기)은 `tools\room_kr.json`, 좌표는 방 좌표 x4(HD 화소)입니다. `-Render <방>` 은 방 전체를 4배로 그립니다(`build\report\room_<방>_full.png`, 고친 `build\hd` 의 그림). 전후 비교: `build\report\room_<방>.png`.
-- `make_package` 가 `build\hd\**` 를 모드의 `hd.dat` 에 넣습니다. OpenCross만 읽습니다.
+- `make_package` 가 `build\hd\**` 를 모드의 `hd.dat` 패치에 넣고, 설치기가 게임의 `data\hd.dat` 으로 그 `hd.dat` 을 만듭니다. OpenCross만 읽습니다.
 
 RADICAL DREAMERS(`build\rd\radicaldreamers.dat`, `build\rd\rd_exe_patch.json`)는 다음으로 만듭니다. Python 없이 돕니다.
 
@@ -224,16 +230,31 @@ powershell -ExecutionPolicy Bypass -File tools\rd_kr.ps1
   - 개발용: `build\tools\rd_kr.exe unpack <dat> <폴더>`(모두 풀고 글꼴 복호화), `coltest <dat> <JP|EN|...> <고칠 줄.tsv> <새 dat>`(한 칸만 바꿔 보기).
 - shk 시트가 새로 나오면 `text/rd/` 에 덮어쓰고 다시 빌드합니다. 시트 자체는 고치지 않습니다(`text/rd/README.md`).
 
-설치 파일은 다음으로 만듭니다. 게임 파일을 고친 것이 들어 있어서 이 저장소나 공개된 곳에 올리지 않습니다(위 '내려받기').
+설치 파일은 다음으로 만듭니다.
 
 ```powershell
-python -I tools\make_package.py 0.1.5
+python -I tools\make_package.py 0.1.6
 ```
 
-- `make_package.py`: `dist\ChronoCrossKorean\` 를 만듭니다(`설치.bat`, `제거.bat`, `읽어보기.txt`, `payload\`). 50 MB가 넘는 파일은 조각으로 나눠 담습니다. 영상(mp4)은 넣지 않고 `payload\movie\`(`movie_kr.cs`, `movie_kr.json`, `<영상>.layers`)만 넣습니다(패키지 약 85 MB).
-- Python이 없는 PC: `powershell -ExecutionPolicy Bypass -File tools\make_package.ps1 -Version 0.1.5 -Reuse <이전 배포 패키지 폴더>` 가 같은 패키지를 만듭니다. `-Reuse` 는 `build\` 에 없는 파일(`lang.dat`, `font.dat`, `opencross_patch.json`, `movie\*.layers`, 원본 해시)을 이전 배포 패키지에서 가져오고(그 `manifest.json` 의 해시로 확인), `build\hd\**` 를 그 `hd.dat` 위에 얹습니다(`build\hd` 가 비어 있으면 그 `hd.dat` 그대로). 그 배포와 같은 파일일 때만 씁니다. RADICAL DREAMERS(`build\rd\`)는 늘 `build\` 에서 가져옵니다.
-  - 0.1.5는 `font.dat`·`hd.dat`·`opencross_patch.json` 을 0.1.4 배포에서 그대로 가져왔습니다(바뀐 것 없음).
-- 패키지의 `radicaldreamers.dat` 은 게임의 `data` 폴더에만 들어가고 OpenCross 모드에는 넣지 않습니다(`manifest.json` 의 `data_only`).
+- `make_package.py` 는 `tools\make_package.ps1` 을 돌립니다(Python이 없으면 `powershell -ExecutionPolicy Bypass -File tools\make_package.ps1 -Version 0.1.6`). 결과는 `dist\ChronoCrossKorean\`(`설치.bat`, `제거.bat`, `읽어보기.txt`, `payload\`, 약 14 MB)입니다. 50 MB가 넘는 파일은 조각으로 나눠 담습니다.
+- 패키지에는 게임 파일이 없습니다. 설치기가 그 PC의 원본으로 만듭니다.
+
+  | 설치기가 만드는 것 | 빌드 결과 | 원본 |
+  |---|---|---|
+  | `data\lang.dat`(모드에도) | `build\lang.dat` | `backup\lang.dat` |
+  | `data\font.dat`(모드에도) | `build\font.dat` | `backup\font.dat` |
+  | `data\radicaldreamers.dat` | `build\rd\radicaldreamers.dat` | `backup\radicaldreamers.dat` |
+  | 모드의 `hd.dat` | `build\hd\**`(이전 패키지의 `hd.dat` 위에) | 게임의 `data\hd.dat` |
+  | 모드의 `ui.dat` | `build\ui\**`(이전 패키지의 `ui.dat` 위에) | 게임의 `data\ui.dat` |
+  | 모드의 자막 영상 | `build\movie\<영상>.layers` | 게임의 `data\movie.dat` |
+
+  - `payload\<파일>.krp` 는 `tools\kr_patch.cs` 가 만든 패치입니다. ZIP 멤버마다 원본에서 가져다 쓸 구간과 새 바이트(한국어 글, 한글 글리프와 그 표, 한국어 그림의 화소)를 담습니다. PNG는 필터를 푼 화소로, RADICAL DREAMERS 글꼴(`*FONT*.DAT`)은 복호화해서 견줍니다. 적용할 때 원본 멤버는 크기·CRC-32·SHA-256으로, 만든 멤버는 SHA-256으로 확인합니다.
+  - 빌드는 패치마다 원본에 다시 적용해 빌드 결과와 멤버마다 같은지 봅니다(PNG는 화소·헤더·청크·줄 필터가 같고, 압축만 다를 수 있습니다). 텍스트 멤버는 패치의 새 바이트에 든 일본어 글자 수와, 원본과 16바이트 이상 겹치는 조각의 크기를 출력합니다. 지금은 겹치는 조각이 없고, 일본어는 `jp.csv` 의 제어 태그 속 한자 32자뿐입니다. 글꼴(`*.spritefont`)은 원본 글리프의 표 항목을 모두 원본에서 가져다 쓰고, 원본 텍스처와 같은 자리의 화소가 새 바이트에 남는 것은 한 글꼴의 14바이트(7화소) 이하 조각들(모두 13 KB)뿐입니다.
+  - 설치기는 `payload\kr_patch.cs` 를 그 PC의 `csc.exe`(.NET Framework)로 컴파일해 씁니다. ZIP 압축은 그 PC의 .NET이 다시 하므로 만든 파일의 해시는 PC마다 다를 수 있습니다. 그래서 설치기는 만든 파일의 해시를 `ChronoCrossKorean_backup\state.json` 에 적어 두고, 다시 설치할 때 그것과 견줍니다(`manifest.json` 의 `made_sha256` 은 빌드한 PC에서 나온 해시).
+  - `lang.dat`·`font.dat`·`radicaldreamers.dat` 은 원본의 해시(`manifest.json` 의 `game_originals`)가 맞을 때만 만듭니다. 게임의 `data\hd.dat`·`data\ui.dat` 이 패치가 아는 것과 다르면(게임 업데이트) 모드의 그 파일만 건너뜁니다.
+- `-Reuse <이전 배포 패키지 폴더>`(`make_package.py` 는 `--reuse`): `build\` 에 없는 파일(`font.dat`, `opencross_patch.json`, `movie\*.layers` 등)을 이전 패키지에서 가져옵니다(그 `manifest.json` 의 해시로 확인). 패치를 담은 패키지면 그 패치를 원본에 적용해서 씁니다. `build\hd\**`·`build\ui\**` 는 그 `hd.dat`·`ui.dat` 위에 얹습니다(폴더가 비어 있으면 그 파일 그대로. 0.1.5까지의 패키지에는 `ui.dat` 이 없어 `build\ui` 가 있어야 합니다).
+- `-GameDir <게임 폴더>`(`--game-dir`): `hd.dat`·`ui.dat` 의 원본(게임의 `data\hd.dat`, `data\ui.dat`)이 있는 곳입니다. 없으면 Steam 폴더에서 찾습니다.
+- `radicaldreamers.dat` 은 게임의 `data` 폴더에만 들어가고 OpenCross 모드에는 넣지 않습니다.
 
 ## 확인 방법
 
@@ -260,6 +281,16 @@ powershell -ExecutionPolicy Bypass -File tests\run_route.ps1 newgame
   - `battleend`: 전투 후 화면(회복 질문, 획득 줄)
 - 루트 문법은 OpenCross의 [`docs/formats/routes.md`](https://github.com/sp-hy/OpenCross/blob/main/docs/formats/routes.md)를 보세요.
 
+시작할 때의 주의 화면과 로고는 루트로는 찍을 수 없습니다(OpenCross가 루트 실행과 `[Debug] Screenshot` 에서는 건너뜀). 이것은 `tests\boot_shots.ps1` 로 봅니다. 루트 없이 같은 방식(창은 뒤에, 포커스와 소리 없음)으로 켜고, 0.4초마다 창의 내용을 복사하고(창을 앞으로 가져오지 않음) 22초 뒤에 닫습니다. 주의 화면은 일본어 칸에서만 나와서 일본어 칸으로 켭니다.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tests\boot_shots.ps1
+```
+
+- 결과: `build\octest\boot\boot_<ms>.png`(바로 앞 장과 다른 장만)와 `build\octest\boot\boot.log`. 로그에 `mods: 1 active mod(s)` 줄이 있어야 모드가 켜진 것입니다.
+- `--config` 로 켠 실행은 모드를 꺼서, 이 스크립트와 `run_route.ps1` 은 ini에 `[Debug] ScriptMods=1` 을 넣습니다(OpenCross v0.8.2에서 확인).
+- `-TestExe <exe>`·`-GameDir <게임 폴더>` 는 `run_route.ps1` 과 같습니다. `-Seconds <초>`(기본 22), `-Every <ms>`(기본 400).
+
 RADICAL DREAMERS는 `tests\rd_check.ps1` 로 봅니다. RD는 창이 앞에 있을 때의 실제 키 입력만 받아서(창에 보낸 키 메시지는 무시), 이 스크립트는 단계를 도는 동안 게임 창을 앞으로 가져옵니다. 창이 화면 전체를 덮습니다.
 
 ```powershell
@@ -273,7 +304,7 @@ powershell -ExecutionPolicy Bypass -File tests\rd_check.ps1 stop
 - `stop`: RD와 런처를 닫고 `config.ini`, `save.dat`, 시험용으로 바꾼 파일을 되돌립니다. RD는 닫힐 때 `save.dat`(ZIP) 안에 `rd_save.dat` 을 더합니다.
 - 흐름: 오프닝(약 20초) → Enter 몇 번 → 조작 안내 → 이름 입력(Space로 결정) → 대사. 선택지는 ↑↓ 와 Enter, 게임 안 메뉴는 I.
 
-설치기는 `tests\installer_check.ps1` 로 봅니다. 게임 폴더가 아니라 임시 폴더에 만든 가짜 게임 폴더(원본 파일은 `backup\`)에서 패키지의 설치기를 돌리고, 결과를 파일 해시로 확인합니다. 플레이어의 런처 설정도 건드리지 않습니다(설치기 사본이 가짜 문서 폴더의 `config.ini` 를 씀).
+설치기는 `tests\installer_check.ps1` 로 봅니다. 게임 폴더가 아니라 임시 폴더에 만든 가짜 게임 폴더(원본 파일은 `backup\`, `data\hd.dat`·`data\ui.dat` 은 게임의 그 파일에서 패치가 읽는 멤버만 옮긴 것)에서 패키지의 설치기를 돌리고, 결과를 파일 해시로 확인합니다. 게임 폴더는 읽기만 합니다. 플레이어의 런처 설정도 건드리지 않습니다(설치기 사본이 가짜 문서 폴더의 `config.ini` 를 씀).
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tests\installer_check.ps1
@@ -281,7 +312,8 @@ powershell -ExecutionPolicy Bypass -File tests\installer_check.ps1 -From <이전
 powershell -ExecutionPolicy Bypass -File tests\installer_check.ps1 -Movies
 ```
 
-- 기본: 설치(`-NoMovie`), 다시 설치(다시 쓰는 파일이 없는지), 영상을 만들 수 없을 때(`bink2w32.dll`·`movie.dat` 이 없거나 다른 파일일 때) 그 단계만 건너뛰는지, 제거(원본 해시로 되돌아가는지, 설정이 돌아가는지).
+- 기본: 설치(`-NoMovie`: 만든 파일이 빌드할 때 만든 것과 같은지, `state.json` 에 적혔는지), 다시 설치(다시 쓰는 파일이 없는지), 게임의 `hd.dat`·`ui.dat` 이 다를 때 모드의 그 파일만 건너뛰는지, 영상을 만들 수 없을 때(`bink2w32.dll`·`movie.dat` 이 없거나 다른 파일일 때) 그 단계만 건너뛰는지, 제거(원본 해시로 되돌아가는지, 설정이 돌아가는지), 원본도 패치본도 아닌 `lang.dat` 이 있고 백업이 없을 때 아무것도 쓰지 않고 멈추는지.
+- `-GameDir <게임 폴더>`: `hd.dat`·`ui.dat`(과 `-Movies` 의 `movie.dat`·`bink2w32.dll`)을 읽을 게임 폴더. 없으면 Steam 폴더에서 찾고, 게임이 없으면 `hd.dat`·`ui.dat` 없이 봅니다.
 - `-From`: 이전 패키지를 먼저 설치하고 그 위에 갱신합니다(예전 판의 영상을 그대로 두는지, `RDLangKR` 줄을 지우는지).
 - `-Movies`: 게임의 `data\movie.dat` 으로 영상을 실제로 만듭니다(몇 분). 다시 설치하면 그대로 두는지, 하나를 지우면 같은 그림과 소리로 다시 만드는지도 봅니다(mp4에 적히는 만든 시각은 빼고 견줍니다).
 - `-Keep`: 끝난 뒤 가짜 게임 폴더(`%TEMP%\ChronoCrossKorean_installer_check`)를 지우지 않습니다.
