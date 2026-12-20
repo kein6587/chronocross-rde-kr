@@ -233,7 +233,16 @@ python -I tools\cc_exe_patch.py
 - `oc_exe_patch.ps1`: `build\opencross\opencross_patch.json`(설치기가 사용자의 `opencross.exe` 에 적용하는 명세)과 시험용 `build\opencross\opencross.exe` 를 만듭니다. Python 없이 돕니다.
   - 기준 원본: `backup\opencross_<버전>.exe` 전부(설치기가 게임 폴더 `ChronoCrossKorean_backup\opencross_<해시>.exe` 에 보관한 원본을 판 이름으로 복사. 지금은 v0.8.3, v0.8.4). 파일 버전 순으로 늘어놓고, 가장 새 판이 기준입니다. 골라 쓰려면 `-Original "<exe>|<exe>"`.
   - 명세 하나가 그 판들을 모두 맡습니다: `strings`(가장 새 판에 있는 행. 설치기는 못 찾은 수를 셈), `strings_older`(예전 판에만 있는 행: 새 판이 문구를 바꾸거나 뺀 것. 세지 않음), `known`(판마다 원본과 설치 결과의 SHA-256. 설치기는 아는 판이면 결과가 이 값일 때만 씀). 찾기와 고치기는 설치기의 함수(`Find-OcString`, `Patch-OpenCross`)를 그대로 써서, `known` 의 해시가 곧 설치기가 만드는 것입니다.
-  - 새 OpenCross 판이 나오면: 그 원본을 `backup\opencross_<버전>.exe` 로 두고 돌립니다. 새 판에 없는 행은 `strings_older` 로 가고, 어느 판에도 없는 행은 문제로 알립니다. 새로 생긴 문구는 이 스크립트가 찾지 않으니, OpenCross 소스 비교(GitHub의 `compare/<이전 태그>...<새 태그>`)로 찾아 `text\oc_*.tsv` 에 더합니다.
+  - 새 OpenCross 판이 나오면: 그 원본을 `backup\opencross_<버전>.exe` 로 두고 돌립니다. 새 판에 없는 행은 `strings_older` 로 가고, 어느 판에도 없는 행은 문제로 알립니다. 새로 생긴 문구는 이 스크립트가 찾지 않으니, 먼저 `tools\oc_new_strings.py` 로 찾아 `text\oc_*.tsv` 에 더합니다(아래).
+  - `oc_new_strings.py`(Python): 새 판이 바꾼 문자열을 찾고, 다시 만든 명세를 확인합니다. 일본어는 글자 수(`<n>`)로 가려 출력합니다. 쓰는 차례는 이렇습니다.
+    1. `python -I tools\oc_new_strings.py fetch v<이전> v<새>`: GitHub의 소스 비교(`compare/<이전 태그>...<새 태그>`)를 `build\opencross\compare_v<이전>_v<새>.json` 으로 받습니다.
+    2. `python -I tools\oc_new_strings.py new backup\opencross_<이전>.exe backup\opencross_<새>.exe --compare <그 json>`: 새 판에만 있는 문자열을 나온 소스 파일별로, 덮는 표 행과 함께 보여 줍니다. 표 행이 없는 화면 문구를 옮겨 넣습니다.
+       - `xN` 이 붙은 문구는 새 코드에 N번 나옵니다. 그중 하나라도 이름·ini 키·아이콘 키이면 영어로 둡니다(같은 문자열은 exe에 하나뿐이라 함께 바뀜).
+       - 그 밖에 새 판에 없어진 행(`strings_older` 로 감), 문자열 둘 이상에 걸리는 접두 행, 이미 옮긴 문구를 새 코드가 다시 쓰는 곳도 알려 줍니다.
+       - 소스 줄을 찾지 못한 짧은 문자열은 대부분 데이터 바이트라 수만 셉니다. 메시지처럼 보이는 ASCII 문구만 늘어놓고, 전부는 `--all` 로 봅니다. 가린 문자열은 `--show n12,n30` 처럼 번호로 골라 봅니다.
+    3. 코드에서 어떻게 쓰이는지는 `hunks <json> <파일 이름 일부> [--grep <정규식>] [--context]` 로 봅니다(가려서 출력).
+    4. `oc_exe_patch.ps1` 로 명세를 다시 만든 뒤, `cmp <원본> <이전 결과 exe> <새 결과 exe>` 로 바뀐 문자열을 하나씩 확인합니다. `sites build\opencross\opencross_patch.json <원본 exe들>` 로는 바이트 고침(설정 창 글꼴 범위, 대화 로그)이 판마다 같은 함수의 같은 자리에 들어가는지 봅니다.
+    5. 마지막으로 `tests\installer_check.ps1 -OpenCross <새 원본>` 을 돌립니다(아래 '확인 방법').
   - 문자열은 제자리에서 바꿉니다: 한국어 UTF-8이 원래 바이트 안에 들어가야 하고, 넘치면 `!! too long (n > m bytes)` 로 알려 줍니다. 영어 칸이 `…` 로 끝나면 그렇게 시작하는 문자열 하나를 뜻합니다(긴 도움말). 판마다 따로 찾아, 다른 판에서 다른 문자열이 되면 거부합니다(문구가 바뀐 것이니 판마다 더 긴 접두로 행을 나눕니다). 자리표시자(`%s`, `{}`)는 순서대로 남겨야 합니다(끝의 복수형 `s` 는 빼도 됩니다).
   - 문자열을 찾는 곳: 앞에 NUL이 있는 곳. 없으면 16바이트 경계에 있고 앞의 바이트가 글자가 아닌(제어 문자이거나 UTF-8이 아닌) 곳이 하나뿐일 때 그곳(v0.8.4는 도움말 둘을 숫자 상수 바로 뒤에 둡니다).
   - 앞뒤가 빈칸인 조각("Version ")은 OpenCross가 원래 길이 그대로 이어 붙이므로 NUL 대신 빈칸으로 채웁니다.
