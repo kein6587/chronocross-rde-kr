@@ -1,10 +1,11 @@
 # tests\installer_check.ps1: the packaged installer, run on a made-up game folder and never on the game.
 #   powershell -ExecutionPolicy Bypass -File tests\installer_check.ps1 [-Package dist\ChronoCrossKorean]
-#       [-From <earlier package folder>] [-Movies [-GameDir <game folder>]] [-Keep]
+#       [-From <earlier package folder>] [-OpenCross <opencross.exe>] [-Movies [-GameDir <game folder>]] [-Keep]
 #
 # The made-up game folder (%TEMP%\ChronoCrossKorean_installer_check\game) gets the game's original lang.dat, font.dat,
 # radicaldreamers.dat, RADICALDREAMERS.exe and CHRONOCROSS.exe from backup\, a second copy of the RD exe standing for
-# opencross.exe (so the installer goes through its OpenCross steps: the mod folder, opencross.ini, the movies), and a
+# opencross.exe, or -OpenCross's exe (so the installer goes through its OpenCross steps: the mod folder, opencross.ini,
+# the exe, the movies), and a
 # launcher config.ini of its own. For a package that makes the mod's hd.dat and ui.dat from the game's, its data\hd.dat and data\ui.dat hold the
 # members of the game's archive that the patch reads (from the game: -GameDir, or found through Steam; without the game
 # it has neither and the installer is expected to leave them out of the mod). The installer that runs is a copy with one
@@ -27,15 +28,21 @@
 #   unknown data file  a data\lang.dat that is neither the original nor the patch's, and no backup: the installer stops
 #                      and writes nothing
 #   -From <package>    that earlier package is installed first and this one over it (an update): its movies are kept
+#   -OpenCross <exe>   an unpatched opencross.exe (the spec's version, or a newer OpenCross release) in place of the stand-in
+#                      (the RD exe, where the patch finds next to nothing): it is patched to what the package's own
+#                      Patch-OpenCross makes of it in memory, kept in the backup folder as opencross_<sha8>.exe, both noted
+#                      in state.json; a second install rewrites nothing; replaced by another build (OpenCross updated itself)
+#                      that one is patched and kept in turn; uninstall puts back the one it was
 #   -Movies            (several minutes; needs the game for data\movie.dat and bink2w32.dll) the movies are made, kept
 #                      by a second install, and made again, the same pictures and sound, when one is deleted
-param([string]$Package = '', [string]$From = '', [string]$GameDir = '', [switch]$Movies, [switch]$Keep)
+param([string]$Package = '', [string]$From = '', [string]$GameDir = '', [string]$OpenCross = '', [switch]$Movies, [switch]$Keep)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $Package) { $Package = Join-Path $root 'dist\ChronoCrossKorean' }
 $Package = (Resolve-Path -LiteralPath $Package).Path
 if ($From) { $From = (Resolve-Path -LiteralPath $From).Path }
+if ($OpenCross) { $OpenCross = (Resolve-Path -LiteralPath $OpenCross).Path }
 $GameName = 'CHRONO CROSS  THE RADICAL DREAMERS EDITION'
 $ModName = 'ChronoCrossKorean'
 $work = Join-Path ([IO.Path]::GetTempPath()) 'ChronoCrossKorean_installer_check'
@@ -254,6 +261,16 @@ function Test-MadeInstall($man, $rd, [string]$label) {
     Check "$label no file being made (*.tmp) is left" (@(Get-ChildItem -LiteralPath $game -Recurse -File -Filter '*.tmp').Count -eq 0)
 }
 
+# opencross.exe (-OpenCross): what the package's own Patch-OpenCross makes of it, the exe it was kept, both in state.json
+function Test-OcExe([string]$label) {
+    if (-not $OpenCross) { return }
+    $st = Read-Json (Join-Path $bak 'state.json')
+    $keep = Join-Path $bak ("opencross_{0}.exe" -f $standIn.Substring(0, 8))
+    Check "$label opencross.exe is what the package's patch makes of it" ((Sha (Join-Path $game 'opencross.exe')) -eq $ocWant)
+    Check "$label the opencross.exe it was is kept ($(Split-Path -Leaf $keep))" ((Test-Path -LiteralPath $keep) -and (Sha $keep) -eq $standIn)
+    Check "$label state.json notes both" ($st.exe_original -eq $standIn -and $st.exe_patched -eq $ocWant -and $st.exe_backup -and (Split-Path -Leaf $st.exe_backup) -eq (Split-Path -Leaf $keep))
+}
+
 function Test-NoLeftovers([string]$label) {
     Check "$label no unfinished movie (*.tmp.mp4) in the mod folder" (@(Get-ChildItem -LiteralPath $mod -Filter '*.tmp.mp4' -ErrorAction SilentlyContinue).Count -eq 0)
     Check "$label the temporary movie folder is gone" (-not (Test-Path -LiteralPath $movieWork))
@@ -294,13 +311,31 @@ if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -For
 New-Item -ItemType Directory -Force -Path (Join-Path $game 'data') | Out-Null
 foreach ($n in 'lang.dat', 'font.dat', 'radicaldreamers.dat') { Copy-Item -LiteralPath (Join-Path $root "backup\$n") -Destination (Join-Path $game "data\$n") }
 Copy-Item -LiteralPath (Join-Path $root 'backup\RADICALDREAMERS.exe') -Destination (Join-Path $game 'RADICALDREAMERS.exe')
-Copy-Item -LiteralPath (Join-Path $root 'backup\RADICALDREAMERS.exe') -Destination (Join-Path $game 'opencross.exe')
+if ($OpenCross) { Copy-Item -LiteralPath $OpenCross -Destination (Join-Path $game 'opencross.exe') }
+else { Copy-Item -LiteralPath (Join-Path $root 'backup\RADICALDREAMERS.exe') -Destination (Join-Path $game 'opencross.exe') }
 if ($orig['CHRONOCROSS.exe']) { Copy-Item -LiteralPath $ccOrig -Destination (Join-Path $game 'CHRONOCROSS.exe') }
 [IO.File]::WriteAllText((Join-Path $game 'opencross.ini'), "[Game]`r`nLanguage=en`r`n", $Ascii)
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $config) | Out-Null
 $config0 = "Language=1`r`nVoice=5`r`nRDLangKR=0`r`nWindowMode=0`r`n"
 [IO.File]::WriteAllText($config, $config0, $Ascii)
 $standIn = Sha (Join-Path $game 'opencross.exe')
+# -OpenCross: what the package's own Patch-OpenCross (taken from its installer.ps1) makes of that exe, in memory
+$ocWant = $null
+if ($OpenCross) {
+    $ocSpec = Read-Json (Join-Path $Package 'payload\opencross_patch.json')
+    $Latin = [Text.Encoding]::GetEncoding(28591); $Utf8 = New-Object Text.UTF8Encoding($false)
+    $ocAst = [Management.Automation.Language.Parser]::ParseFile((Join-Path $Package 'installer.ps1'), [ref]$null, [ref]$null)
+    foreach ($fn in 'Get-Rdata', 'Test-At', 'Patch-OpenCross') {
+        $f = $ocAst.Find({ param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $fn }, $true)
+        if (-not $f) { throw "$Package\installer.ps1 has no function $fn" }
+        . ([scriptblock]::Create($f.Extent.Text))
+    }
+    $ocBytes = [IO.File]::ReadAllBytes($OpenCross)
+    $ocRes = Patch-OpenCross $ocBytes $ocSpec
+    $ocWant = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($ocBytes)).Replace('-', '')
+    if ($ocWant -eq $standIn) { throw "$OpenCross`: the package's patch changes nothing in it (already patched, or not an OpenCross it knows)" }
+    Write-Host ("opencross.exe for the test: $OpenCross ({0}); the package's patch, in memory: {1} string places, {2} strings not found, {3} name cells, {4} byte edits" -f $standIn.Substring(0, 16), $ocRes.hits, $ocRes.missing, $ocRes.glyphs, $ocRes.edits)
+}
 # data\hd.dat, data\ui.dat: what the package's patches of the mod's archives read of the game's (when the game is here)
 $ModDats = @('hd.dat', 'ui.dat')
 $modKnown = @()
@@ -338,6 +373,7 @@ if ($From) {
 Section "install -NoMovie ($($man.version))$(if ($From) { ' over it' })"
 Check 'the installer ends with 0' ((Invoke-Installer $new 'install' @('-NoMovie')) -eq 0)
 Test-Installed $man $rd "[$($man.version)]" $cc
+Test-OcExe "[$($man.version)]"
 Check 'config.ini: no RDLangKR line (0.1.3 - 0.1.4 used it)' (-not ([IO.File]::ReadAllText($config) -match '(?m)^RDLangKR='))
 if ($From) {
     $same = $true
@@ -357,7 +393,35 @@ Check 'the installer ends with 0' ((Invoke-Installer $new 'install' @('-NoMovie'
 $touched = @($watch | Where-Object { (Stamp $_) -ne $before[$_] } | ForEach-Object { $_.Substring($game.Length + 1) })
 Check "no file is written a second time (the kept originals included)$(if ($touched) { ': ' + ($touched -join ', ') })" ($touched.Count -eq 0)
 Test-Installed $man $rd '[again]' $cc
+Test-OcExe '[again]'
 Test-NoLeftovers '[again]'
+
+# ---------------------------------------------------------------- opencross.exe replaced (OpenCross updated itself)
+if ($OpenCross) {
+    Section 'opencross.exe replaced by a build the installer has not seen (OpenCross updated itself): patched, and that one kept'
+    # the -OpenCross exe with another PE time stamp stands for the new release
+    $ocPath = Join-Path $game 'opencross.exe'
+    $upd = [IO.File]::ReadAllBytes($OpenCross)
+    $pe = [BitConverter]::ToInt32($upd, 0x3C)
+    $upd[$pe + 8] = $upd[$pe + 8] -bxor 0xFF
+    [IO.File]::WriteAllBytes($ocPath, $upd)
+    $updSha = Sha $ocPath
+    $updB = [byte[]]$upd.Clone(); [void](Patch-OpenCross $updB $ocSpec)
+    $updWant = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($updB)).Replace('-', '')
+    Check 'the installer ends with 0' ((Invoke-Installer $new 'install' @('-NoMovie')) -eq 0)
+    $updKeep = Join-Path $bak ("opencross_{0}.exe" -f $updSha.Substring(0, 8))
+    $st = Read-Json (Join-Path $bak 'state.json')
+    Check "opencross.exe is what the package's patch makes of the new build" ((Sha $ocPath) -eq $updWant)
+    Check "the new build is kept ($(Split-Path -Leaf $updKeep))" ((Test-Path -LiteralPath $updKeep) -and (Sha $updKeep) -eq $updSha)
+    Check 'state.json notes the new build' ($st.exe_original -eq $updSha -and $st.exe_patched -eq $updWant -and $st.exe_backup -and (Split-Path -Leaf $st.exe_backup) -eq (Split-Path -Leaf $updKeep))
+    Test-Installed $man $rd '[updated]' $cc
+
+    Section 'opencross.exe back to the build it was: patched again'
+    Copy-Item -LiteralPath $OpenCross -Destination $ocPath -Force
+    Check 'the installer ends with 0' ((Invoke-Installer $new 'install' @('-NoMovie')) -eq 0)
+    Test-OcExe '[back]'
+    Remove-Item -LiteralPath $updKeep -Force
+}
 
 # ---------------------------------------------------------------- CHRONOCROSS.exe: an earlier version's patch, a game update
 if ($cc) {
@@ -424,6 +488,7 @@ Check 'the installer ends with 0' ((Invoke-Installer $new 'install') -eq 0)
 Check 'no movie' ((Get-Mp4).Count -eq 0)
 Test-NoLeftovers ''
 Test-Installed $man $rd '[still]' $cc
+Test-OcExe '[still]'
 
 [IO.File]::WriteAllBytes((Join-Path $game 'bink2w32.dll'), [byte[]](1, 2, 3, 4))
 foreach ($case in @(@('a ZIP of other files', 'zip'), @('not a ZIP', 'raw'))) {
@@ -491,7 +556,7 @@ Check 'the installer ends with 0' ((Invoke-Installer $new 'uninstall') -eq 0)
 foreach ($n in 'lang.dat', 'font.dat', 'radicaldreamers.dat') { Check "data\$n is the original" ((Sha (Join-Path $game "data\$n")) -eq $orig[$n]) }
 Check 'RADICALDREAMERS.exe is the original' ((Sha (Join-Path $game 'RADICALDREAMERS.exe')) -eq $orig['RADICALDREAMERS.exe'])
 if ($orig['CHRONOCROSS.exe']) { Check 'CHRONOCROSS.exe is the original' ((Sha (Join-Path $game 'CHRONOCROSS.exe')) -eq $orig['CHRONOCROSS.exe']) }
-Check 'the file standing for opencross.exe is as it was' ((Sha (Join-Path $game 'opencross.exe')) -eq $standIn)
+Check $(if ($OpenCross) { 'opencross.exe is the one it was again' } else { 'the file standing for opencross.exe is as it was' }) ((Sha (Join-Path $game 'opencross.exe')) -eq $standIn)
 Check 'the mod folder is gone' (-not (Test-Path -LiteralPath $mod))
 Check 'the backup folder is gone' (-not (Test-Path -LiteralPath $bak))
 $c = [IO.File]::ReadAllText($config)

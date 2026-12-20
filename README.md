@@ -90,6 +90,7 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
   - 원본 exe에 적용한 결과는 0.1.7 결과와 이 4바이트만 다릅니다.
   - 설치기 점검(`tests\installer_check.ps1`): 새로 설치 190개, 0.1.7 위에 갱신 209개, 0.1.6 위에 갱신 207개 항목이 모두 통과했습니다. 이 점검은 `opencross.exe` 자리에 다른 exe를 둡니다.
   - 진짜 `opencross.exe` v0.8.3: 설치기의 함수로 메모리에서 적용한 결과가 사양의 해시와 같습니다. 게임 폴더에 0.1.7 위로 설치해서도 같은 해시가 나왔습니다(2026-12-20).
+  - 진짜 exe를 두는 설치기 점검(`-OpenCross`, 그 뒤에 더함): v0.8.4 새로 설치 226개, 0.1.7 위에 v0.8.4로 갱신 245개 항목이 모두 통과했습니다. OpenCross가 스스로 업데이트한 뒤 다시 설치하는 경우도 들어 있습니다.
   - 게임 화면으로는 아직 보지 않았습니다.
 
 0.1.7에서 바뀐 것은 둘입니다: RADICAL DREAMERS의 이름 입력을 한글로 바꿨습니다(자음·모음·받침을 골라 글자를 만들고, 정한 이름이 대사에 나옵니다. 0.1.6까지는 로마자 글자표였고, 대사에는 늘 세르주). 크로노 크로스의 공식 실행 파일에서도 OpenCross와 같은 한글 161자로 이름을 입력합니다(0.1.6까지는 OpenCross에서만). **RD의 이름 입력 화면은 게임 화면에서 확인했고, 대사에 이름이 들어가는 것은 exe의 기계어를 에뮬레이터로 돌려 확인했습니다. 공식 실행 파일의 이름 입력은 exe의 기계어를 에뮬레이터로 돌려 확인했고, 게임 화면으로는 아직 보지 않았습니다. 설치 파일은 설치기 점검(`tests\installer_check.ps1`)으로 확인했습니다**(아래 '확인한 것').
@@ -131,7 +132,14 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
     - 파일과 코드(0.1.6, 이름 맞춤): `translate.txt` 에서 바뀐 191행(일본어 칸)이 모두 이 이름 바꿈뿐이고 다른 칸과 멤버는 그대로, `tools\text_check.py --rd` 문제 0
     - 아직 못 본 것: 타이틀 화면(부제 그림, 처음부터·이어서 하기), 조작 안내 그림, 선택지, 기울임 대사, 저장·불러오기, 종료 확인 창, 0.1.6에서 바꾼 이름이 나오는 장면, 이름 입력에서 정한 이름이 나오는 대사
 - **글꼴:** 나눔스퀘어라운드(큰 글꼴)와 Neo둥근모(작은 글꼴)를 썼습니다.
-- **OpenCross (확인한 버전 v0.8.3):**
+- **OpenCross (확인한 버전 v0.8.3, v0.8.4):**
+  - v0.8.4(2026-12-07)에도 0.1.8 패키지가 그대로 맞습니다. 2026-12-20에 파일로 확인했고, 게임 화면으로는 보지 않았습니다.
+    - 설치기의 함수로 메모리에서 적용하면 UI 문자열 736곳, 이름 입력표 161칸, 설정 창 글꼴, 대화 로그 고침이 들어갑니다.
+    - 대화 로그 고침 자리는 v0.8.3과 같은 함수(`pack_glyphs`, 5,542바이트)의 같은 자리입니다. 두 판의 이 함수에서 다른 바이트는 코드가 옮겨지며 바뀐 호출·RIP 상대 주소뿐입니다.
+    - 설치기 점검 `-OpenCross`(위 '확인한 것')도 통과했습니다.
+    - 영어로 남는 것: v0.8.4에서 바뀐 설정 창 설명 5개(자동 전투, 치트 Always loot와 그 설명, 희귀 드롭 배율, Nexus Mods 버튼), 새로 생긴 줄(패드 단축키, Page Up/Down, 모드 탭의 새 기능 설정).
+    - 일본어로 남는 것: Extras 초상화 화면의 안내 2개(보기, 닫기), 기본으로 꺼진 부가 기능 둘(FloatingText: 전투 중 떠오르는 글자, DetailedDescriptions: 설명 전체 보기)의 낱말 몇 개. 한글 패치 글꼴에 가나·한자가 있어 빈칸 없이 일본어로 나옵니다.
+    - DetailedDescriptions의 설명 상자(`ui/scroll_text.cpp`)는 U+3000~U+FFEF를 아무 데서나 줄을 바꿀 수 있는 글자로 봅니다. 한글 음절도 이 범위라 한글을 글자 단위로 줄바꿈합니다.
   - 시작 주의 화면 2장(무단 배포 주의, 미성년자 안내: 모드의 `ui.dat`, `tools\img_notice.ps1`). 공식 실행 파일도 같은 그림을 띄우지만 그쪽은 일본어 그대로입니다.
     - 게임 화면은 OpenCross v0.8.2에서 `tests\boot_shots.ps1` 로 봤습니다. v0.8.3도 이 그림을 모드에서 읽는 것은 소스로만 확인했습니다.
   - 조작 안내 이미지, 상태 표시 이미지
@@ -149,6 +157,7 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
 - **남은 일:**
   - 공식 실행 파일: 한글 이름 입력을 게임 화면에서 확인. exe 안에 컴파일된 일본어 낱말(메뉴·전투 명령·상태 이상·능력치·상점 등: 가나·한자가 두 글자 이상인 UTF-8 문자열 73개. OpenCross에서는 `opencross.exe` 를 고쳐 한국어)
   - 공식 실행 파일용 안내 이미지·영상·배경: `hd.dat` 재포장과 Bink 2 인코더 라이선스가 필요합니다.
+  - OpenCross v0.8.4: 새로 생긴 말과 바뀐 설정 창 설명의 번역(위 'OpenCross'의 v0.8.4 항목). 지금은 영어·일본어로 나옵니다.
   - 엔딩 영상·족자 번역 검수, 배경 글씨 더 찾기, 클래식(SD) 모드, 실제 플레이 점검
   - RADICAL DREAMERS: 아직 못 본 화면(타이틀, 선택지, 기울임 대사, 저장·불러오기, 0.1.6에서 바꾼 이름과 이름 입력에서 정한 이름이 나오는 장면) 확인, 조작 안내 그림, 번역 검수(shk 시트 7,719줄 중 검수 표시는 52줄)
   - 설치할 때 만드는 파일(게임 파일, 영상): 다른 PC(다른 Windows·CPU)에서도 같은 결과가 나오는지, 걸리는 시간
@@ -374,12 +383,18 @@ python -I tests\cc_name_check.py --font "<게임 폴더>\data\font.dat"
 ```powershell
 powershell -ExecutionPolicy Bypass -File tests\installer_check.ps1
 powershell -ExecutionPolicy Bypass -File tests\installer_check.ps1 -From <이전 배포 패키지 폴더>
+powershell -ExecutionPolicy Bypass -File tests\installer_check.ps1 -OpenCross <고치지 않은 opencross.exe>
 powershell -ExecutionPolicy Bypass -File tests\installer_check.ps1 -Movies
 ```
 
 - 기본: 설치(`-NoMovie`: 만든 파일이 빌드할 때 만든 것과 같은지, `state.json` 에 적혔는지), 다시 설치(다시 쓰는 파일이 없는지), `CHRONOCROSS.exe`(명세대로 고치고 원본을 보관하는지, 예전 판이 고친 exe는 보관한 원본에서 다시 고치는지, 모르는 exe(게임 업데이트)는 그대로 두고 아무것도 쓰지 않는지), 게임의 `hd.dat`·`ui.dat` 이 다를 때 모드의 그 파일만 건너뛰는지, 영상을 만들 수 없을 때(`bink2w32.dll`·`movie.dat` 이 없거나 다른 파일일 때) 그 단계만 건너뛰는지, 제거(원본 해시로 되돌아가는지, 설정이 돌아가는지), 원본도 패치본도 아닌 `lang.dat` 이 있고 백업이 없을 때 아무것도 쓰지 않고 멈추는지.
 - `-GameDir <게임 폴더>`: `hd.dat`·`ui.dat`(과 `-Movies` 의 `movie.dat`·`bink2w32.dll`)을 읽을 게임 폴더. 없으면 Steam 폴더에서 찾고, 게임이 없으면 `hd.dat`·`ui.dat` 없이 봅니다.
 - `-From`: 이전 패키지를 먼저 설치하고 그 위에 갱신합니다(예전 판의 영상을 그대로 두는지, `RDLangKR` 줄을 지우는지).
+- `-OpenCross <exe>`: 기본 점검은 `opencross.exe` 자리에 RD exe를 둡니다. 그 안에서는 패치가 바꿀 문자열을 거의 찾지 못해(1곳), 진짜 OpenCross를 고친 결과는 보지 못합니다. 고치지 않은 진짜 `opencross.exe`(사양의 v0.8.3, 또는 새로 나온 OpenCross)를 주면 그 exe로 봅니다.
+  - 고친 결과가 패키지의 `Patch-OpenCross`(설치기에서 꺼낸 함수)가 메모리에서 만드는 것과 같은지 봅니다.
+  - 원본을 `opencross_<해시 8자리>.exe` 로 보관하고 `state.json` 에 적는지, 다시 설치해도 다시 쓰지 않는지, 제거하면 되돌리는지도 봅니다.
+  - OpenCross가 스스로 업데이트한 경우도 봅니다. `opencross.exe` 를 처음 보는 빌드로 바꾸고(그 exe의 PE 시각만 바꾼 것) 다시 설치하면, 그 빌드를 고치고 보관하는지 확인합니다.
+  - OpenCross 새 판이 나오면 이것으로 먼저 봅니다. GitHub 릴리스의 SHA-256으로 확인한 exe를 쓰고, 실행하지는 않습니다.
 - `-Movies`: 게임의 `data\movie.dat` 으로 영상을 실제로 만듭니다(몇 분). 다시 설치하면 그대로 두는지, 하나를 지우면 같은 그림과 소리로 다시 만드는지도 봅니다(mp4에 적히는 만든 시각은 빼고 견줍니다).
 - `-Keep`: 끝난 뒤 가짜 게임 폴더(`%TEMP%\ChronoCrossKorean_installer_check`)를 지우지 않습니다.
 
