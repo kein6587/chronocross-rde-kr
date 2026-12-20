@@ -354,15 +354,20 @@ function Patch-OpenCross([byte[]]$b, $spec) {
         }
         $hits += $use.Count
     }
-    # 바이트 고침 (설정 창 글꼴의 글자 범위에 한글): 그 바이트열이 파일에 한 번만 있을 때만
-    $edits = 0
+    # 바이트 고침 (설정 창 글꼴의 글자 범위에 한글, 대화 로그의 글자 칸): 그 바이트열이 파일에 한 번만 있을 때만
+    $edits = 0; $labels = New-Object System.Collections.Generic.List[string]
+    $names = @{ 'ui-font' = '설정 창 한글 글꼴'; 'log-atlas' = '대화 로그 글자 칸 확장' }
     foreach ($p in @($spec.bytes)) {
         if (-not $p) { continue }
         $old = [byte[]]@(for ($k = 0; $k -lt $p[0].Length; $k += 2) { [Convert]::ToByte($p[0].Substring($k, 2), 16) })
         $new = [byte[]]@(for ($k = 0; $k -lt $p[1].Length; $k += 2) { [Convert]::ToByte($p[1].Substring($k, 2), 16) })
         $pat = $Latin.GetString($old)
         $i = $text.IndexOf($pat, [StringComparison]::Ordinal)
-        if ($i -ge 0 -and $text.IndexOf($pat, $i + 1, [StringComparison]::Ordinal) -lt 0) { [Array]::Copy($new, 0, $b, $i, $new.Length); $edits++ }
+        if ($i -ge 0 -and $text.IndexOf($pat, $i + 1, [StringComparison]::Ordinal) -lt 0) {
+            [Array]::Copy($new, 0, $b, $i, $new.Length); $edits++
+            $name = '설정 창 한글 글꼴'; if (@($p).Count -ge 4 -and $names.ContainsKey([string]$p[3])) { $name = $names[[string]$p[3]] }
+            if (-not $labels.Contains($name)) { $labels.Add($name) }
+        }
     }
     # 이름 입력표: kJpGlyphChars {u16 code, u16 0, u32 문자}
     $head = [byte[]]@(for ($k = 0; $k -lt $spec.glyph_table_head.Length; $k += 2) { [Convert]::ToByte($spec.glyph_table_head.Substring($k, 2), 16) })
@@ -379,7 +384,7 @@ function Patch-OpenCross([byte[]]$b, $spec) {
             if ($entries.ContainsKey([int]$g[0])) { [Array]::Copy([BitConverter]::GetBytes([uint32]$g[1]), 0, $b, $entries[[int]$g[0]] + 4, 4); $glyphs++ }
         }
     }
-    return @{ hits = $hits; missing = $missing; glyphs = $glyphs; edits = $edits }
+    return @{ hits = $hits; missing = $missing; glyphs = $glyphs; edits = $edits; labels = $labels }
 }
 
 # ---------------------------------------------------------------- 자막 영상: 설치할 때 이 PC에서 만듭니다
@@ -663,7 +668,7 @@ function Install-Patch {
             Move-Item -LiteralPath $tmp -Destination $exe -Force
             $state['exe_patched'] = $new
             $note = ''; if ($res.missing) { $note = " (이 버전에 없는 문자열 $($res.missing)개는 원래대로 남음)" }
-            $font = ''; if ($res.edits) { $font = ', 설정 창 한글 글꼴' }
+            $font = ''; if ($res.labels.Count) { $font = ', ' + ($res.labels -join ', ') }
             Say ("  opencross.exe : UI 문자열 {0}곳(설정 창 포함), 이름 입력표 {1}칸 한국어{2}{3}" -f $res.hits, $res.glyphs, $font, $note) 'Green'
         }
         # 영상은 몇 분 걸립니다: 여기까지 한 일을 먼저 적어 둡니다 (도중에 창을 닫아도 제거.bat 이 되돌릴 수 있게)

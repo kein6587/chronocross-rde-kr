@@ -9,6 +9,7 @@
 #                            name too: such labels stay English (the build refuses them, see $IniNames).
 #   the settings window's font: its UI font (ImGui, kUiRanges) gets the Hangul block instead of the currency and
 #                            letter-like symbols, and Malgun Gothic instead of Segoe UI as its font file
+#   the dialogue log's glyph atlas: 16384 rows instead of 4096, or ~100 px Hangul past ~800 kinds drew as nothing
 # Every replacement is in place: the Korean UTF-8 must fit the original's bytes (the rest is NUL-padded).
 #   powershell -ExecutionPolicy Bypass -File tools\oc_exe_patch.ps1 [-Original <opencross.exe>] [-GlyphsFrom <spec json>]
 # -Original: an unpatched opencross.exe (default backup\opencross_0.8.3.exe). -GlyphsFrom: a spec holding the name
@@ -187,8 +188,53 @@ $ui = $strings.Count - $jp
 Add-Replacement 'u8' 'segoeui.ttf' 'malgun.ttf' 'UI font file (imgui_layer.cpp; the chat font base too)'
 $bytes = @(
     , @('20004F0200206F20A020CF2000214F219021FF210000', '20004F0200206F203131633100ACA3D79021FF210000',
-      'kUiRanges (imgui_layer.cpp): 20A0-20CF currency, 2100-214F letter-like -> 3131-3163 Hangul jamo, AC00-D7A3 Hangul')
+      'kUiRanges (imgui_layer.cpp): 20A0-20CF currency, 2100-214F letter-like -> 3131-3163 Hangul jamo, AC00-D7A3 Hangul',
+      'ui-font')
 )
+
+# 4) the dialogue log's glyph atlas (render/text_batch.cpp, TextBatch::pack_glyphs): kMaxAtlasHeight 4096 -> 16384.
+# The log window (ui/dialogue_log_view.cpp) puts every character of its newest 1000 entries in one atlas 2048 px wide.
+# kt_70's glyphs are ~100 px square (kanji as much as our Hangul), so 4096 rows hold ~800 kinds; past that the atlas
+# is packed again and what does not fit has no quad: those characters drew as nothing. 16384 rows hold all 2350
+# KS X 1001 Hangul; the atlas still only grows to the rows in use (D3D12 and Vulkan allow 16384).
+# v0.8.3 compiles the constant into three places of pack_glyphs:
+#   drawn = {2048, 4096, 0, 0}                  mov dword [r12], 800h / mov qword [r12+4], 1000h
+#   if (y + gh > 4096)                          mov [rsp+60h], eax / cmp eax, 1000h / jbe
+#   tex_h = min(4096, (used_h + 95) & -32)      add edx, 5Fh / mov ecx, edx / and ecx, -20h / mov eax, 1000h /
+#                                               test edx, 0FFFFF000h / cmove eax, ecx
+# The check and the cap are one edit (all the bytes from the one to the other): rows past 4096 with a buffer that
+# stops there would overrun it, so a build that lacks either gets neither. The first alone is harmless.
+function Get-Hex([string]$h) { return [byte[]]@(for ($k = 0; $k -lt $h.Length; $k += 2) { [Convert]::ToByte($h.Substring($k, 2), 16) }) }
+function To-Hex([byte[]]$d) { return -join ($d | ForEach-Object { $_.ToString('X2') }) }
+function Find-Once([string]$hex) {
+    $pat = $Latin.GetString((Get-Hex $hex))
+    $i = $text.IndexOf($pat, [StringComparison]::Ordinal)
+    if ($i -lt 0 -or $text.IndexOf($pat, $i + 1, [StringComparison]::Ordinal) -ge 0) { return -1 }
+    return $i
+}
+$drawn = '41C704240008000049C744240400100000'
+$check = '894424603D00100000762D'
+$cap = '83C25F8BCA83E1E0B800100000F7C200F0FFFF0F44C1'
+$at = Find-Once $drawn
+if ($at -lt 0) { $problems.Add('dialogue log atlas: the drawn rect init not found once') }
+else {
+    $new = Get-Hex $drawn; $new[14] = 0x40
+    $bytes += , @($drawn, (To-Hex $new), 'pack_glyphs drawn = {2048, 16384, 0, 0} (was 4096)', 'log-atlas')
+}
+$i = Find-Once $check; $j = Find-Once $cap
+if ($i -lt 0 -or $j -lt $i -or $j - $i -gt 1024) { $problems.Add('dialogue log atlas: the overflow check and the height cap not found once') }
+else {
+    $n = $j - $i + $cap.Length / 2
+    $old = [byte[]]$orig[$i..($i + $n - 1)]; $new = [byte[]]$old.Clone()
+    $d = $j - $i
+    if ($new[6] -ne 0x10 -or $new[$d + 10] -ne 0x10 -or $new[$d + 16] -ne 0xF0) { $problems.Add('dialogue log atlas: unexpected bytes') }
+    else {
+        $new[6] = 0x40; $new[$d + 10] = 0x40; $new[$d + 16] = 0xC0
+        $bytes += , @((To-Hex $old), (To-Hex $new),
+            'pack_glyphs: if (y + gh > 16384) ... tex_h = min(16384, (used_h + 95) & -32) (was 4096: cmp eax, mov eax and test edx 0FFFFC000h)',
+            'log-atlas')
+    }
+}
 foreach ($p in $bytes) {
     $old = [byte[]]@(for ($k = 0; $k -lt $p[0].Length; $k += 2) { [Convert]::ToByte($p[0].Substring($k, 2), 16) })
     $new = [byte[]]@(for ($k = 0; $k -lt $p[1].Length; $k += 2) { [Convert]::ToByte($p[1].Substring($k, 2), 16) })
@@ -198,7 +244,7 @@ foreach ($p in $bytes) {
     [Array]::Copy($new, 0, $b, $i, $new.Length)
 }
 
-# 4) the name entry's Hangul pages (kJpGlyphChars codes -> syllables), as tools\oc_exe_patch.py made them
+# 5) the name entry's Hangul pages (kJpGlyphChars codes -> syllables), as tools\oc_exe_patch.py made them
 $head = [byte[]]@(for ($k = 0; $k -lt $prev.glyph_table_head.Length; $k += 2) { [Convert]::ToByte($prev.glyph_table_head.Substring($k, 2), 16) })
 $t = $text.IndexOf($Latin.GetString($head), $lo, $hi - $lo, [StringComparison]::Ordinal)
 $glyphs = 0
@@ -221,7 +267,7 @@ $spec = [ordered]@{
     opencross_original_sha256 = Sha $orig
     opencross_patched_sha256 = Sha $b
     strings = $strings
-    bytes = @($bytes | ForEach-Object { , @($_[0], $_[1], $_[2]) })
+    bytes = @($bytes | ForEach-Object { , @($_[0], $_[1], $_[2], $_[3]) })
     glyph_table_head = $prev.glyph_table_head
     glyphs = $prev.glyphs
 }

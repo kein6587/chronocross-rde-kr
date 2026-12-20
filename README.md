@@ -6,7 +6,7 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
 
 ## 내려받기
 
-**[설치 파일 내려받기 (최신 릴리스)](https://github.com/kein6587/chronocross-rde-kr/releases/latest)**: 릴리스의 `ChronoCrossKorean-<버전>.zip`(0.1.7: 약 14 MB)을 받습니다. 릴리스 노트에 그 ZIP의 SHA-256이 있습니다.
+**[설치 파일 내려받기 (최신 릴리스)](https://github.com/kein6587/chronocross-rde-kr/releases/latest)**: 릴리스의 `ChronoCrossKorean-<버전>.zip`(0.1.8: 약 14 MB)을 받습니다. 릴리스 노트에 그 ZIP의 SHA-256이 있습니다.
 
 설치 파일에는 게임 파일이 들어 있지 않습니다. 바꾸는 게임 파일(`lang.dat`·`font.dat`·`radicaldreamers.dat`, OpenCross 모드의 `hd.dat`·`ui.dat`)과 오프닝·엔딩 자막 영상은 설치할 때 그 PC의 게임 파일로 만듭니다. 패키지에는 새로 넣는 부분(한국어 글, 한글 글꼴, 한국어 그림)과, 나머지를 원본의 어디에서 가져올지 적은 패치만 있습니다.
 
@@ -31,7 +31,7 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
   - 원본 파일이 이 패치가 아는 것과 다르면(게임 업데이트 등) RD만 건너뛰고 나머지는 설치합니다.
 - OpenCross가 있을 때만:
   - 조작 안내 이미지, 오프닝 시·엔딩 글 자막 영상, 배경의 글씨 (`mods\ChronoCrossKorean`)
-  - 메뉴·전투 명령·이름 입력의 한국어, 한글 이름 입력표 (`opencross.exe`를 설치 PC에서 직접 고침)
+  - 메뉴·전투 명령·이름 입력의 한국어, 한글 이름 입력표, 대화 로그 창의 글자 칸 확장 (`opencross.exe`를 설치 PC에서 직접 고침)
 
 **오프닝·엔딩 자막 영상 (OpenCross 전용)**
 - 패치에 들어 있지 않습니다. OpenCross가 있으면 `설치.bat` 이 게임의 `data\movie.dat` 로 그 PC에서 만듭니다(영상 3개, 약 200 MB).
@@ -79,7 +79,18 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
 - **글꼴**(`fonts/`): SIL OFL 1.1
 - **게임:** 게임 파일과 원문 대사는 이 저장소에 없습니다. 설치 파일에도 게임 파일은 없고, 설치할 때 그 PC의 게임 파일로 만듭니다(아래 '빌드와 배포'). 원문을 가리켜야 하는 곳은 짧은 UI 낱말이나 원문의 해시(`text/rd/` 의 `jh`·`eh`, `text/movie_kr.tsv` 의 `jh`)만 씁니다. 빌드는 각자의 게임 파일로 합니다(`tools\setup.py`).
 
-## 상태 (0.1.7, 2026-12-05)
+## 상태 (0.1.8, 2026-12-20)
+
+0.1.8에서 바뀐 것은 하나입니다: OpenCross의 대화 로그 창(설정 > OpenCross > 대화로그)에서 글자 일부가 그려지지 않던 것을 고쳤습니다.
+- **원인:** 이 창은 최근 대사 1,000개에 나온 글자를 모두 한 장의 글자 텍스처에 담습니다. 이 텍스처는 가로 2048화소, 세로 최대 4096화소입니다. 대사 글꼴(`kt_70`)의 글자는 한 자가 약 100화소 크기라, 800종쯤에서 텍스처가 가득 찹니다. 그러면 텍스처를 다시 짜면서 들어가지 못한 글자는 그리지 않습니다.
+  - 플레이 중인 로그(최근 1,000개, 862종)로 OpenCross의 배치를 그대로 흉내 내 보니, 141자(HD)·179자(클래식)가 그려지지 않았습니다.
+  - 원본 일본어 한자도 크기가 같아서 같은 한계가 있습니다.
+- **고침:** `opencross.exe` 의 이 상한을 16384로 늘렸습니다(`tools\oc_exe_patch.ps1`, 4바이트, 아래 OpenCross 항목). 같은 흉내에서는 그 로그도, 글꼴의 한글 2,351자 전부도 빠지는 글자가 없습니다.
+- **확인한 것:**
+  - 원본 exe에 적용한 결과는 0.1.7 결과와 이 4바이트만 다릅니다.
+  - 설치기 점검(`tests\installer_check.ps1`): 새로 설치 190개, 0.1.7 위에 갱신 209개, 0.1.6 위에 갱신 207개 항목이 모두 통과했습니다. 이 점검은 `opencross.exe` 자리에 다른 exe를 둡니다.
+  - 진짜 `opencross.exe` v0.8.3: 설치기의 함수로 메모리에서 적용한 결과가 사양의 해시와 같습니다. 게임 폴더에 0.1.7 위로 설치해서도 같은 해시가 나왔습니다(2026-12-20).
+  - 게임 화면으로는 아직 보지 않았습니다.
 
 0.1.7에서 바뀐 것은 둘입니다: RADICAL DREAMERS의 이름 입력을 한글로 바꿨습니다(자음·모음·받침을 골라 글자를 만들고, 정한 이름이 대사에 나옵니다. 0.1.6까지는 로마자 글자표였고, 대사에는 늘 세르주). 크로노 크로스의 공식 실행 파일에서도 OpenCross와 같은 한글 161자로 이름을 입력합니다(0.1.6까지는 OpenCross에서만). **RD의 이름 입력 화면은 게임 화면에서 확인했고, 대사에 이름이 들어가는 것은 exe의 기계어를 에뮬레이터로 돌려 확인했습니다. 공식 실행 파일의 이름 입력은 exe의 기계어를 에뮬레이터로 돌려 확인했고, 게임 화면으로는 아직 보지 않았습니다. 설치 파일은 설치기 점검(`tests\installer_check.ps1`)으로 확인했습니다**(아래 '확인한 것').
 
@@ -92,7 +103,7 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
 - **크로노 크로스의 한글 이름 입력 (0.1.7: 공식 실행 파일에도):** 이름 입력의 가나 두 쪽이 한글 두 쪽(가～사: 초성 ㄱ~ㅅ, 아～하: ㅇ~ㅎ, 합쳐 161자)이 되고, 안내(이름을 입력하세요)·영숫자·결정·초기화도 한국어로 나옵니다. OpenCross의 이름 입력과 같은 글자, 같은 자리입니다.
   - 칸 하나는 PS1 게임 글꼴의 코드이고, exe는 그 코드를 `.rdata` 에 든 표(UTF-16)로 글자로 바꿉니다. 가나 두 쪽의 코드 161개가 가리키는 표 항목을 한글로 바꿨습니다(OpenCross 이름 입력표 `kJpGlyphChars` 와 같은 코드·음절). 입력한 이름은 RDE가 `ext_save.dat` 에 UTF-8로 두고 언어의 글꼴로 그리며, `font.dat` 의 일본어 슬롯 글꼴(`kb`, `kt`, `ik`)에 이 글자가 모두 있습니다.
   - `tools\cc_exe_patch.py` 가 `build\cc\cc_exe_patch.json`(exe 바이트 고침 9곳, 399바이트)을 만들고, 설치기는 원본 해시가 맞을 때만 고칩니다(원본은 `ChronoCrossKorean_backup`. 맞지 않으면 이것만 건너뜀).
-  - 한계: 정해진 161자에서 고릅니다. RADICAL DREAMERS처럼 자음·모음으로 글자를 만들려면 두 실행 파일(공식 exe, OpenCross)의 이름 입력 코드를 새로 짜야 합니다. OpenCross는 자주 업데이트되어 이 패치는 문자열과 표만 찾아 고칩니다(기계어를 고치면 판마다 깨짐).
+  - 한계: 정해진 161자에서 고릅니다. RADICAL DREAMERS처럼 자음·모음으로 글자를 만들려면 두 실행 파일(공식 exe, OpenCross)의 이름 입력 코드를 새로 짜야 합니다. OpenCross는 자주 업데이트되어 이 패치는 문자열과 표만 찾아 고칩니다(기계어를 고치면 판마다 깨짐. 0.1.8의 대화 로그 고침만 기계어이고, 그 바이트열이 그대로 있는 판에서만 고칩니다).
   - 확인한 것: `tests\cc_name_check.py` 문제 0(exe의 기계어를 에뮬레이터로 돌려 원본과 견줌: 표를 읽는 칸 282개 중 바뀐 것은 가나 두 쪽의 161칸뿐이고 각각 OpenCross와 같은 음절, 화면의 말 6개, 고친 바이트가 표 항목과 말 자리뿐, 글꼴에 모든 글자). 게임 화면으로는 아직 보지 않았습니다.
 - **RADICAL DREAMERS (0.1.5: 일본어 슬롯):** shk-game-kr-translation의 번역 7,719줄(`text/rd/`, CC BY-NC-SA 4.0)을 `translate.txt` 의 **일본어 칸**에 넣었습니다. 한글 2,401자(완성형 2,350자 전부와 낱자 51자: 대사·메뉴의 글자와 이름 입력으로 만들 수 있는 글자. 0.1.6까지는 대사·메뉴에 쓰인 1,226자)는 나눔명조 ExtraBold로 글꼴 3개(본문 `ENFONT`, 기울임 `ENFONTI`, 이름 입력 `ENFONTN`)에 더했습니다. 타이틀의 부제 그림(`nusumenai_JP.png`)도 「― 훔칠 수 없는 보석 ―」으로 바꿨습니다.
   - RD의 일본어 모드는 `translate.txt` 를 읽지 않고 롬의 일본어를 그대로 그립니다(일본어 칸을 고쳐도 화면이 그대로였습니다). 그래서 `RADICALDREAMERS.exe` 를 고쳐, 런처 언어가 일본어(`config.ini` 의 `Language=5`)일 때 RD가 번역 글 모드(영어가 쓰는 모드)로 돌면서 글의 칸·메뉴 문구·부제 그림은 일본어 슬롯에서 가져오게 했습니다(`tools\rd_kr.json` 의 `exe`, 36곳). 크로노 크로스와 똑같이 런처 언어 日本語 = 한국어입니다.
@@ -130,6 +141,10 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
   - 배경의 글씨: 아르니 촌장(라디우스) 집 족자 「선택받은 자의 황홀과 불안」(0.1.2, `tools/room_kr.json`). 문장은 대사(1:473#9~11)의 번역을 따랐고, 글씨는 흘림 붓글씨(사물놀이체)입니다. 왼쪽 아래 작은 서명은 원본 그대로 둡니다. 획이 넷이라 ゴンジー(곤지, 촌장이 자리를 비울 때 대신 맡는 마을 사람, 1:467)로 보이기도 하지만, 일본 공략·위키 사이트에도 이 서명 이야기가 없어 확정하지 못했습니다. 대사에 나오는 다른 표지·벽보와 여러 방을 살폈지만, 문장으로 읽히는 글씨는 이것 하나였습니다(무늬 같은 글씨나 한 글자 표식은 그대로 둡니다).
   - `opencross.exe` 의 일본어 UI 151곳, 한글 이름 입력표(161음절)
   - `opencross.exe` 의 설정 창(Esc): 탭, 항목, 도움말, 버튼, 알림 약 590곳과 가이드 오버레이·멀티플레이 채팅(0.1.2, `text/oc_ui_*.tsv`). 설정 창 글꼴(ImGui)을 맑은 고딕으로 바꾸고 글자 범위에 한글을 넣었습니다.
+  - `opencross.exe` 의 대화 로그 창(0.1.8): 이 창은 ImGui가 아니라 게임 글꼴(일본어 슬롯은 `kt_70`)로 그립니다. 글자 텍스처(`render/text_batch.cpp` 의 `TextBatch`)의 세로 상한 `kMaxAtlasHeight` 를 4096에서 16384로 늘렸습니다.
+    - v0.8.3의 `pack_glyphs` 에 이 상수가 세 곳에 컴파일되어 있습니다: 넘침 검사(`cmp eax, 1000h`), 텍스처 높이 상한(`mov eax, 1000h` / `test edx, 0FFFFF000h`), 갱신 영역의 초기값.
+    - 넘침 검사와 높이 상한은 둘 사이의 바이트 전부를 한 고침으로 묶었습니다. 한쪽만 바뀌면 텍스처 버퍼를 넘어 쓰므로, 그 바이트열이 그대로 있는 판에서만 둘 다 고칩니다.
+    - 텍스처는 쓰는 줄만큼만 커집니다(그 로그로 약 4,600줄). D3D12와 Vulkan은 16384까지 허용합니다.
     - 영어로 남는 것: OpenCross가 이름으로도 쓰는 단어(`opencross.ini`·`mod.ini` 의 섹션·키와 같은 문자열 `Game`, `Language`, `Display`, `Mods`, `Debug`, `Enabled`...: MSVC가 같은 문자열을 하나로 합쳐 번역하면 설정을 못 읽습니다), 한글이 들어갈 자리가 모자란 짧은 말(`Auto-save`, `Monitor`, `Style`...), 숫자 표시, 디버그용 수치와 스크립트 이름
 - **남은 일:**
   - 공식 실행 파일: 한글 이름 입력을 게임 화면에서 확인. exe 안에 컴파일된 일본어 낱말(메뉴·전투 명령·상태 이상·능력치·상점 등: 가나·한자가 두 글자 이상인 UTF-8 문자열 73개. OpenCross에서는 `opencross.exe` 를 고쳐 한국어)
@@ -259,11 +274,11 @@ powershell -ExecutionPolicy Bypass -File tools\rd_kr.ps1
 설치 파일은 다음으로 만들고, 폴더째 ZIP으로 묶어 [릴리스](https://github.com/kein6587/chronocross-rde-kr/releases)에 올립니다.
 
 ```powershell
-python -I tools\make_package.py 0.1.7
-python -I -c "import shutil; shutil.make_archive(r'build\release\0.1.7\ChronoCrossKorean-0.1.7', 'zip', 'dist', 'ChronoCrossKorean')"
+python -I tools\make_package.py 0.1.8
+python -I -c "import shutil; shutil.make_archive(r'build\release\0.1.8\ChronoCrossKorean-0.1.8', 'zip', 'dist', 'ChronoCrossKorean')"
 ```
 
-- `make_package.py` 는 `tools\make_package.ps1` 을 돌립니다(Python이 없으면 `powershell -ExecutionPolicy Bypass -File tools\make_package.ps1 -Version 0.1.7`). 결과는 `dist\ChronoCrossKorean\`(`설치.bat`, `제거.bat`, `읽어보기.txt`, `라이선스.txt`, `payload\`, 약 14 MB)입니다. `라이선스.txt` 는 패키지에 든 것(코드, 번역, OpenCross 문자열, 글꼴에서 만든 글리프)의 저작권 고지와 라이선스 전문(MIT, OFL 1.1, GPL-3.0)입니다. 50 MB가 넘는 파일은 조각으로 나눠 담습니다.
+- `make_package.py` 는 `tools\make_package.ps1` 을 돌립니다(Python이 없으면 `powershell -ExecutionPolicy Bypass -File tools\make_package.ps1 -Version 0.1.8`). 결과는 `dist\ChronoCrossKorean\`(`설치.bat`, `제거.bat`, `읽어보기.txt`, `라이선스.txt`, `payload\`, 약 14 MB)입니다. `라이선스.txt` 는 패키지에 든 것(코드, 번역, OpenCross 문자열, 글꼴에서 만든 글리프)의 저작권 고지와 라이선스 전문(MIT, OFL 1.1, GPL-3.0)입니다. 50 MB가 넘는 파일은 조각으로 나눠 담습니다.
 - 릴리스 ZIP(`build\release\<버전>\ChronoCrossKorean-<버전>.zip`)은 `ChronoCrossKorean` 폴더째 묶습니다. Python의 `zipfile` 은 경로를 `/` 로 나누고 한글 파일 이름에 UTF-8 표시를 붙입니다. 릴리스는 main의 태그 `v<버전>` 으로 만들어 이 ZIP을 올리고, 릴리스 노트에 그 SHA-256을 적습니다.
 - 패키지에는 게임 파일이 없습니다. 설치기가 그 PC의 원본으로 만듭니다.
 
