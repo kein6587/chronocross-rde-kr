@@ -100,6 +100,8 @@ u8	スタイル	스타일	extras
 u8	ポーズ	포즈	extras
 u8	ダメージ	피격	extras (model pose)
 u8	じどうかいてん	자동]회전	extras
+u8	みる	보기	extras portraits hint (main_menu_extras.cpp kView, v0.8.4)
+u8	とじる	닫기	extras portrait preview hint (kClose, v0.8.4)
 u8	会話ログ	대화로그	dialogue log window (dialogue_log_view.cpp)
 u8	ロード：	로드：	dialogue log window
 u8	まだ会話はありません。	아직]대화가]없습니다.	dialogue log window
@@ -150,3 +152,7 @@ u32	降参しますか？	항복할까요?	versus battle
 u32	はい	예	versus battle
 u32	いいえ	아니오	versus battle
 u32	控え	대기	party screen reserve (party_screen.cpp)
+u32	戦闘不能	전투불능	battle floating text: instant death (float_text.h kWordKo, v0.8.4)
+u32	カウンター	카운터	battle floating text: counter-attack (kWordCounter, v0.8.4)
+u32	×物理	×물리	battle floating text: Negate Physical (kWordPhysical, v0.8.4)
+u32	×魔法	×마법	battle floating text: Negate Magic (kWordMagic, v0.8.4)

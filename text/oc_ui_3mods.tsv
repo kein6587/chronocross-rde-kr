@@ -109,6 +109,44 @@ Kill drops and steals: elements	드롭: 엘리먼트	Randomizer option
 Kill drops and steals: items	드롭: 아이템	Randomizer option
 Encounter groups	적 편성	Randomizer option
 Party screen (Tele-Porter) behaviour that differs from the game.	원작과 다른 파티 화면(텔레포터) 동작.	Engine feature Party swap
+A Swap command in battle: the acting character trades places…	전투의 교대 명령: 행동할 캐릭터를 대기 멤버와 바꿈. 유지하지 않으면 전투 뒤 원래 파티로.	Engine feature Party swap (v0.8.3)
+Party swapping made available almost everywhere in the game…	전투를 포함해 거의 어디서나 파티 교대. 파티 선택 메뉴에서 정한 대기 칸(인원 조절, 또는 전원)의 캐릭터와 전투 중에도 교대할 수 있음. 원작에서 파티 편성이 열린 뒤에만 쓰게 할 수도 있음.	Engine feature Party swap (v0.8.4)
+Party swap in battle	전투 중 교대	Party swap setting
+Keep the swapped party after the battle	전투 뒤에도 바꾼 파티 유지	Party swap setting (v0.8.3)
+Keep the swapped party after ordinary battles	일반 전투 뒤에도 바꾼 파티 유지	Party swap setting (v0.8.4)
+Reserve slots (0 = everyone outside the party)	대기 칸 (0 = 파티 밖 전원)	Party swap setting
+Swap only once the Tele-Porter is found	텔레포터를 얻은 뒤에만 교대	Party swap setting (v0.8.4)
+The Tele-Porter works anywhere	텔레포터 어디서나	Party swap setting (v0.8.4)
+Floating text in battle for everything the vanilla game has no display for…	원작에 표시가 없는 전투 결과를 띄움. 상태 이상·훔치기 메시지를 대신할 수도 있음. 종류마다 적 위·아군 위·아군 패널을 아이콘으로 켜고 끔.	Engine feature Floating text (v0.8.4)
+Status applied	상태걸림	Floating text setting (v0.8.4)
+Status resisted / immune	상태저항·무효	Floating text setting
+Status cured	상태치료	Floating text setting
+Status ended	상태풀림	Floating text setting
+Stat up / down	능력 증감	Floating text setting
+Colour seals (Anti-Red ...)	색 봉인 엘리먼트	Floating text setting
+Guard effects (Negate Physical / Magic)	방어 효과 (물리·마법 무효)	Floating text setting
+Traps sprung	트랩발동	Floating text setting
+Weak / resist (element colour)	약점·내성 (색)	Floating text setting
+Counter-attacks	카운터	Floating text setting
+Critical hits	크리티컬	Floating text setting
+Status ticks (poison, regen)	지속 효과 (독, 재생)	Floating text setting
+Stamina gained / lost	스태미나 증감	Floating text setting
+Element level up / down	엘리먼트 Lv 증감	Floating text setting
+Hide the vanilla status message	원작 상태 메시지 숨김	Floating text setting
+Hide the vanilla steal outcome text	원작 훔치기 결과 숨김	Floating text setting
+Hide the vanilla colour seal message	원작 색 봉인 메시지 숨김	Floating text setting
+Hide the vanilla guard effect message	원작 방어 효과 메시지 숨김	Floating text setting
+Colour: gains (a raised stat, a cure, HP gained)	색: 이득 (능력 상승, 치료, HP 회복)	Floating text colour
+Colour: harm (a status, a lowered stat)	색: 손해 (상태, 능력 하락)	Floating text colour
+Colour: faded (resisted, ended, a failed steal)	색: 흐림 (저항, 풀림, 훔치기 실패)	Floating text colour
+Colour: plain (counter, stamina, HP lost)	색: 보통 (카운터, 스태미나, HP)	Floating text colour
+Colour: highlight (critical, element level)	색: 강조 (크리티컬, 엘리먼트 Lv)	Floating text colour
+Colour: loot (steals, traps)	색: 획득 (훔침, 트랩)	Floating text colour
+Colour: weakness (a weak element hit, a status on a target weak to it)	색: 약점 (약점 엘리먼트, 약점 대상의 상태)	Floating text colour
+The description panels of the equipment, element, shop and battle element screens…	장비·엘리먼트·상점·전투 엘리먼트 화면의 설명창이 글을 상자에 맞게 줄바꿈. 넘치면 오른쪽 스틱이나 키보드 Page Up / Page Down으로 스크롤. 추가 설정: 숨은 엘리먼트 효과 표시, 5줄이 보이는 작은 글꼴, 소모품 표시 대신 첫 줄에 기호.	Engine feature Detail panel tweaks (v0.8.4)
+Show hidden element effects	숨은 엘리먼트 효과	Detail panel tweaks setting (v0.8.4)
+(Consum.) replaced by 1x/trap icons	소모품 표시를 아이콘으로	Detail panel tweaks setting
+Smaller font, 5 rows of text	작은 글꼴, 5줄	Detail panel tweaks setting
 Script ops a mod builds its own screens from…	모드 자체 화면용 스크립트 명령: 패널, 글, 그림, 타원, 목록, 고른 것을 읽는 커서. 필드 스크립트 FE C1~FE CB, FE CE, FE CF.	Engine feature
 Lets an NPC wear a model from somewhere else…	NPC에 다른 모델을 입힘: 플레이어 캐릭터, 다른 방의 모델, 모든 전투 모델. 필드 스크립트 FE D0 MODEL_SOURCE.	Engine feature Models from elsewhere
 Shuffles what chests, enemies and shops hold…	상자, 적, 상점의 내용(선택하면 인카운트와 시작 장비도)을 시드로 섞음. 세이브에는 남지 않아 언제든 켜고 끌 수 있음.	Engine feature Randomizer

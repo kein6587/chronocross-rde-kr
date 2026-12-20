@@ -323,31 +323,53 @@ function Test-At([byte[]]$b, [int]$i, [byte[]]$pat) {
     return $true
 }
 
+# $i 바로 앞의 바이트들(앞의 NUL까지)이 글자가 아닌지: 제어 문자가 있거나 UTF-8로 읽히지 않으면 다른 데이터(숫자 상수 등)
+function Test-NotText([byte[]]$b, [int]$i) {
+    $s = $i
+    while ($s -gt 0 -and $b[$s - 1] -ne 0) { $s--; if ($i - $s -ge 256) { return $false } }
+    for ($k = $s; $k -lt $i; $k++) { $c = $b[$k]; if (($c -lt 0x20 -and $c -ne 9 -and $c -ne 10 -and $c -ne 13) -or $c -eq 0x7F) { return $true } }
+    try { [void](New-Object Text.UTF8Encoding($false, $true)).GetString($b, $s, $i - $s); return $false } catch { return $true }
+}
+
+# 문자열(끝의 NUL 포함) $old 가 .rdata 에 문자열 하나로 놓인 자리들 (앞서 바꾼 자리는 빼고):
+#   앞 문자열의 끝(NUL) 바로 뒤에서 시작하는 것. 한 번만 있으면 NUL 1바이트로 충분, 여러 번이면 $step 개의 NUL 뒤의 것 모두
+#   그런 자리가 없으면: 16바이트 경계에서 시작하고 바로 앞이 글자가 아닌(다른 데이터) 자리 하나 (v0.8.4 의 긴 설명 몇 개)
+function Find-OcString([byte[]]$b, [string]$text, [int]$lo, [int]$hi, [byte[]]$old, [int]$step) {
+    $pat = $Latin.GetString($old)
+    $loose = New-Object System.Collections.Generic.List[int]; $strict = New-Object System.Collections.Generic.List[int]
+    $aligned = New-Object System.Collections.Generic.List[int]
+    $pos = $lo
+    while ($pos -lt $hi) {
+        $i = $text.IndexOf($pat, $pos, $hi - $pos, [StringComparison]::Ordinal)
+        if ($i -lt 0) { break }
+        if ($i % $step -eq 0 -and (Test-At $b $i $old)) {
+            if ($b[$i - 1] -eq 0) {
+                $loose.Add($i)
+                $zero = $true; for ($k = 1; $k -le $step; $k++) { if ($b[$i - $k] -ne 0) { $zero = $false } }
+                if ($zero) { $strict.Add($i) }
+            } elseif ($step -eq 1 -and $i % 16 -eq 0 -and (Test-NotText $b $i)) { $aligned.Add($i) }
+        }
+        $pos = $i + 1
+    }
+    if ($loose.Count -eq 1) { return , $loose }
+    if ($loose.Count -eq 0 -and $aligned.Count -eq 1) { return , $aligned }
+    return , $strict
+}
+
+# opencross_patch.json 의 strings (지금 판의 문자열: 없으면 missing 으로 셈), strings_older (예전 판에만 있는 문자열)
 function Patch-OpenCross([byte[]]$b, $spec) {
     $r = Get-Rdata $b; $lo = $r[0]; $hi = $r[1]
     $text = $Latin.GetString($b)
     $u32 = New-Object Text.UTF32Encoding($false, $false)
     $hits = 0; $missing = 0
-    foreach ($s in $spec.strings) {
+    $all = @(@($spec.strings) | ForEach-Object { , @($_, $true) }) + @(@($spec.strings_older) | Where-Object { $_ } | ForEach-Object { , @($_, $false) })
+    foreach ($e in $all) {
+        $s = $e[0]; $count = $e[1]
         if ($s[0] -eq 'u8') { $old = [byte[]]($Utf8.GetBytes([string]$s[1]) + [byte[]](0)); $new = $Utf8.GetBytes([string]$s[2]); $step = 1 }
         else { $old = [byte[]]($u32.GetBytes([string]$s[1]) + [byte[]](0, 0, 0, 0)); $new = $u32.GetBytes([string]$s[2]); $step = 4 }
-        if ($new.Length -gt $old.Length - $step) { $missing++; continue }
-        $pat = $Latin.GetString($old)
-        $loose = New-Object System.Collections.Generic.List[int]; $strict = New-Object System.Collections.Generic.List[int]
-        $pos = $lo
-        while ($pos -lt $hi) {
-            $i = $text.IndexOf($pat, $pos, $hi - $pos, [StringComparison]::Ordinal)
-            if ($i -lt 0) { break }
-            # 앞 문자열의 끝(NUL) 바로 뒤에서 시작하고, 앞서 바꾼 자리가 아닌 것만
-            if ($i % $step -eq 0 -and $b[$i - 1] -eq 0 -and (Test-At $b $i $old)) {
-                $loose.Add($i)
-                $zero = $true; for ($k = 1; $k -le $step; $k++) { if ($b[$i - $k] -ne 0) { $zero = $false } }
-                if ($zero) { $strict.Add($i) }
-            }
-            $pos = $i + 1
-        }
-        $use = $strict; if ($loose.Count -eq 1) { $use = $loose }
-        if ($use.Count -eq 0) { $missing++; continue }
+        if ($new.Length -gt $old.Length - $step) { if ($count) { $missing++ }; continue }
+        $use = Find-OcString $b $text $lo $hi $old $step
+        if ($use.Count -eq 0) { if ($count) { $missing++ }; continue }
         foreach ($i in $use) {
             [Array]::Copy($new, 0, $b, $i, $new.Length)
             for ($k = $new.Length; $k -lt $old.Length; $k++) { $b[$i + $k] = 0 }
@@ -649,13 +671,18 @@ function Install-Patch {
         if ($state.ContainsKey('exe_patched') -and $cur -eq $state['exe_patched'] -and $state.ContainsKey('exe_backup') -and
             (Test-Path -LiteralPath $state['exe_backup'])) { $base = $state['exe_backup'] }
         $baseSha = Sha $base
+        # 이 패치를 맞춰 본 OpenCross 판(known: 원본과 고친 결과의 해시)이면 결과가 그것과 같아야 합니다
+        $known = $null
+        foreach ($k in @($Spec.known)) { if ($k -and $k.original -eq $baseSha) { $known = $k } }
+        $want = $null
+        if ($known) { $want = $known.patched } elseif ($baseSha -eq $Spec.opencross_original_sha256) { $want = $Spec.opencross_patched_sha256 }
         $bytes = [IO.File]::ReadAllBytes($base)
         $res = Patch-OpenCross $bytes $Spec
         $tmp = "$exe.tmp"; [IO.File]::WriteAllBytes($tmp, $bytes)
         $new = Sha $tmp
         if ($new -eq $cur) {
             Remove-Item -LiteralPath $tmp -Force; Say '  opencross.exe : 이미 한글 UI'
-        } elseif ($baseSha -eq $Spec.opencross_original_sha256 -and $new -ne $Spec.opencross_patched_sha256) {
+        } elseif ($want -and $new -ne $want) {
             Remove-Item -LiteralPath $tmp -Force; Say '  opencross.exe : 결과가 예상과 달라 건너뜀 (게임 텍스트는 한국어로 나옵니다)' 'Yellow'
         } elseif ($res.hits -eq 0) {
             Remove-Item -LiteralPath $tmp -Force; Say '  opencross.exe : 이 버전에서는 바꿀 문자열을 찾지 못해 건너뜀' 'Yellow'
@@ -667,7 +694,10 @@ function Install-Patch {
             }
             Move-Item -LiteralPath $tmp -Destination $exe -Force
             $state['exe_patched'] = $new
-            $note = ''; if ($res.missing) { $note = " (이 버전에 없는 문자열 $($res.missing)개는 원래대로 남음)" }
+            # 맞춰 본 판이면 판 이름을, 처음 보는 판이면 그 판에서 찾지 못한 문자열 수를 덧붙입니다
+            $note = ''
+            if ($known) { $note = " (OpenCross v$($known.version))" }
+            elseif ($res.missing) { $note = " (이 버전에 없는 문자열 $($res.missing)개는 원래대로 남음)" }
             $font = ''; if ($res.labels.Count) { $font = ', ' + ($res.labels -join ', ') }
             Say ("  opencross.exe : UI 문자열 {0}곳(설정 창 포함), 이름 입력표 {1}칸 한국어{2}{3}" -f $res.hits, $res.glyphs, $font, $note) 'Green'
         }

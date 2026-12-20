@@ -2,6 +2,7 @@ en	ko	where
 HD (Radical Dreamers Edition)	HD (RDE 그림)	art modes (imgui_layer.cpp kArtModes)
 Original (PS1 / SD)	원본 (PS1 / SD)	art modes
 Modded (HD + mods)	모드 (HD+모드)	art modes
+Modded (original + mods)	모드 (원본+모드)	art modes (disc mode, v0.8.4)
 Sampling of 3D model textures: nearest keeps texels square, bilinear smooths them.	3D 모델 텍스처 샘플링. Nearest는 각지게, Bilinear는 부드럽게.	3D models filter help
 Window mode	창 모드	Display
 Windowed: a fixed-size window (the size below)…	창: 크기 고정(아래 크기). 테두리 없는 창: 바탕화면 해상도의 전체 화면. 전용 전체 화면: 자체 화면 모드(아래 크기).	Window mode help
@@ -41,7 +42,8 @@ Sampling of the effect sprites of the field and of battles…	필드와 전투�
 3D models	3D 모델	Texture filtering
 Anisotropic filtering	비등방 필터링	Texture filtering
 Keeps the bilinear textures of the 3D models…	3D 모델, 전투 무대, 타이틀 바다의 Bilinear 텍스처를 비스듬한 면(멀어지는 바닥이나 벽)에서도 선명하게. Nearest 텍스처에는 효과 없음.	Anisotropic help
-Switches the art live (F6 cycles the art modes)…	아트를 즉시 전환 (F6: 순환). 재시작 없음.	Art help
+Switches the art live (F6 cycles the art modes); nothing…	아트를 즉시 전환 (F6: 순환). 재시작 없음.	Art help
+Switches the art live (F6 cycles the art modes): the PS1…	아트를 즉시 전환 (F6: 순환): PS1 디스크의 그림, 또는 켠 모드를 더한 그림.	Art help (disc mode, v0.8.4)
 RDE face art set.	초상화 종류.	Portraits help
 2021 (Radical Dreamers Edition)	2021 (RDE)	Portraits
 1999 (original)	1999 (원작)	Portraits

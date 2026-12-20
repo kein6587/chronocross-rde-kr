@@ -51,8 +51,10 @@
     OpenCross가 Steam이 붙이는 인수를 받지 않고 꺼집니다.
   - OpenCross가 스스로 업데이트하면 메뉴 일부가 일본어로, 설정 창이 영어로 돌아갑니다.
     설치.bat 을 다시 실행하세요.
-  - 설정 창의 몇몇 단어(Game, Language, Mods, Debug 등)는 OpenCross가 설정 파일의 이름으로도
-    쓰는 글자라 영어로 둡니다.
+  - OpenCross v0.8.3, v0.8.4 에 맞춰 확인했습니다. 그 뒤의 판에서 새로 생긴 글은 영어·일본어로
+    남습니다.
+  - 설정 창의 몇몇 단어(Game, Language, Mods, Debug, Steals 등)는 OpenCross가 설정 파일의 이름으로도
+    쓰는 글자라 영어로 둡니다. 모드 탭의 확장 기능 이름(Party swap, Floating text 등)도 영어입니다.
   - 크로노 크로스의 이름 입력(공식 실행 파일과 OpenCross)은 가～사 / 아～하 두 쪽에 있는 한글
     161자에서 골라 이름을 만듭니다. 영숫자 쪽은 그대로입니다.
   - RADICAL DREAMERS의 이름 입력 화면에서는 자음·모음·받침을 골라 한글 이름을 만듭니다

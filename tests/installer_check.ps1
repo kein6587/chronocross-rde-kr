@@ -325,9 +325,13 @@ if ($OpenCross) {
     $ocSpec = Read-Json (Join-Path $Package 'payload\opencross_patch.json')
     $Latin = [Text.Encoding]::GetEncoding(28591); $Utf8 = New-Object Text.UTF8Encoding($false)
     $ocAst = [Management.Automation.Language.Parser]::ParseFile((Join-Path $Package 'installer.ps1'), [ref]$null, [ref]$null)
-    foreach ($fn in 'Get-Rdata', 'Test-At', 'Patch-OpenCross') {
+    # (Test-NotText and Find-OcString: packages from 0.1.9 on)
+    foreach ($fn in 'Get-Rdata', 'Test-At', 'Test-NotText', 'Find-OcString', 'Patch-OpenCross') {
         $f = $ocAst.Find({ param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $fn }, $true)
-        if (-not $f) { throw "$Package\installer.ps1 has no function $fn" }
+        if (-not $f) {
+            if ($fn -in 'Test-NotText', 'Find-OcString') { continue }
+            throw "$Package\installer.ps1 has no function $fn"
+        }
         . ([scriptblock]::Create($f.Extent.Text))
     }
     $ocBytes = [IO.File]::ReadAllBytes($OpenCross)

@@ -44,6 +44,8 @@ Resume music	이어재생	Audio
 When the game goes back to a song it cut off…	5분 안에 끊었던 곡(전투, 팡파레, 장면 곡 때문에)으로 돌아가면 처음부터가 아니라 멈춘 곳부터 이어서 재생합니다. 끄면 원작대로.	help
 Controls	조작	General section
 The keyboard shortcuts the game itself listens to…	게임이 받는 키보드 단축키 (패드 버튼은 RDE 배치). Esc(또는 패드 Start 길게)는 이 창을 열고, 나머지는 필드와 전투에서 작동합니다.	Controls help
+Pad shortcuts	패드 단축	Controls (v0.8.4)
+RDE's controller shortcuts: LT Slow mode…	RDE의 패드 단축키: LT 감속, RT 가속, 왼쪽 스틱 클릭 조우 회피, 오른쪽 스틱 전투 강화, 두 스틱 동시 자동 전투. 끄면 트리거와 스틱 클릭은 아무것도 안 바꿈. F키와 LT + L3(이 창 열기)는 그대로.	Pad shortcuts help (v0.8.4)
 Settings (pad: hold Start; LB / RB switch its tabs)	설정 (패드: Start 길게, LB/RB 탭 전환)	Controls
 Start: pause (pad: Start)	멈춤 (패드: Start)	Controls
 Select: change the lead character; held in battle…	선두 캐릭터 변경, 전투 중 길게: UI 숨김 (패드: Back / View)	Controls
@@ -54,6 +56,7 @@ Auto battle (pad: L3 + R3)	자동 전투 (L3 + R3)	Controls
 Art mode	아트	Controls, Mods tab
 Debug tab	Debug 탭	Controls
 Battle camera overlay	카메라 정보	Controls
+Scroll a long description (Detail panel tweaks) or the blacksmith's party strip (pad: right stick)	긴 설명(Detail panel tweaks)이나 대장간 파티 줄 스크롤 (패드: 오른쪽 스틱)	Controls (Page Up / Down, v0.8.4)
 Guide overlay, when enabled under Quality of life (pad: LB + RB)	가이드 (편의 기능에서 켰을 때, 패드: LB + RB)	Controls
 Keyboard shortcut (and pad button).	단축키 (패드 버튼).	Controls help
 OpenCross menu	OC 메뉴	General > Quality of life (##opencrossmenu)
