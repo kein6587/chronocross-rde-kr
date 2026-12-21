@@ -326,7 +326,7 @@ if ($OpenCross) {
     $Latin = [Text.Encoding]::GetEncoding(28591); $Utf8 = New-Object Text.UTF8Encoding($false)
     $ocAst = [Management.Automation.Language.Parser]::ParseFile((Join-Path $Package 'installer.ps1'), [ref]$null, [ref]$null)
     # (Test-NotText and Find-OcString: packages from 0.1.9 on)
-    foreach ($fn in 'Get-Rdata', 'Test-At', 'Test-NotText', 'Find-OcString', 'Patch-OpenCross') {
+    foreach ($fn in 'Get-HexBytes', 'Get-Rdata', 'Test-At', 'Test-NotText', 'Find-OcString', 'Patch-OpenCross') {
         $f = $ocAst.Find({ param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $fn }, $true)
         if (-not $f) {
             if ($fn -in 'Test-NotText', 'Find-OcString') { continue }
@@ -338,7 +338,7 @@ if ($OpenCross) {
     $ocRes = Patch-OpenCross $ocBytes $ocSpec
     $ocWant = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($ocBytes)).Replace('-', '')
     if ($ocWant -eq $standIn) { throw "$OpenCross`: the package's patch changes nothing in it (already patched, or not an OpenCross it knows)" }
-    Write-Host ("opencross.exe for the test: $OpenCross ({0}); the package's patch, in memory: {1} string places, {2} strings not found, {3} name cells, {4} byte edits" -f $standIn.Substring(0, 16), $ocRes.hits, $ocRes.missing, $ocRes.glyphs, $ocRes.edits)
+    Write-Host ("opencross.exe for the test: $OpenCross ({0}); the package's patch, in memory: {1} string places, {2} strings not found, {3} name record codes, jamo name entry {4}, {5} byte edits" -f $standIn.Substring(0, 16), $ocRes.hits, $ocRes.missing, $ocRes.glyphs, [bool]$ocRes.jamo, $ocRes.edits)
 }
 # data\hd.dat, data\ui.dat: what the package's patches of the mod's archives read of the game's (when the game is here)
 $ModDats = @('hd.dat', 'ui.dat')

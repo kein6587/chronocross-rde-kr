@@ -1,4 +1,4 @@
-# New Game -> name entry: Hangul page 2 (아～하) and typing.
+# New Game -> name entry (0.1.10: jamo). Page 1 (ㄱ～ㅎ), then 한글 typed cell by cell, then page 2 (가～하).
 0 wait flow title 6000
 +120 action
 +120 action
@@ -9,13 +9,69 @@
 - wait guide 2 1200
 +30 tap confirm
 - wait flow name 2400
-+90 tap down
-+20 tap confirm
-+40 screenshot nm2_page2.png
++90 screenshot nm_page1.png
+# the tab, then the grid at ㄱ (row 0, column 0)
 - tap confirm
-+20 tap right
-+10 tap confirm
+# ㅎ: row 1, column 8
 +20 tap down
++10 tap right
++10 tap right
++10 tap right
++10 tap right
++10 tap right
++10 tap right
++10 tap right
++10 tap right
 +10 tap confirm
-+40 screenshot nm2_typed.png
+# ㅏ: row 2, column 0
++10 tap down
++10 tap left
++10 tap left
++10 tap left
++10 tap left
++10 tap left
++10 tap left
++10 tap left
++10 tap left
++10 tap confirm
+# final ㄴ: row 4, column 3 -> 한
++10 tap down
++10 tap down
++10 tap right
++10 tap right
++10 tap right
++10 tap confirm
+# ㄱ: row 0, column 0
++10 tap up
++10 tap up
++10 tap up
++10 tap up
++10 tap left
++10 tap left
++10 tap left
++10 tap confirm
+# ㅡ: row 3, column 7
++10 tap down
++10 tap down
++10 tap down
++10 tap right
++10 tap right
++10 tap right
++10 tap right
++10 tap right
++10 tap right
++10 tap right
++10 tap confirm
+# final ㄹ: row 4, column 7 -> 글
++10 tap down
++10 tap confirm
++40 screenshot nm_typed.png
+# page 2: up out of the grid, then the next tab
++10 tap up
++10 tap up
++10 tap up
++10 tap up
++10 tap up
++20 tap down
++40 screenshot nm_page2.png
 +10 quit

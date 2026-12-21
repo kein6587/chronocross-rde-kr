@@ -31,7 +31,7 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
   - 원본 파일이 이 패치가 아는 것과 다르면(게임 업데이트 등) RD만 건너뛰고 나머지는 설치합니다.
 - OpenCross가 있을 때만:
   - 조작 안내 이미지, 오프닝 시·엔딩 글 자막 영상, 배경의 글씨 (`mods\ChronoCrossKorean`)
-  - 메뉴·전투 명령·이름 입력의 한국어, 한글 이름 입력표, 대화 로그 창의 글자 칸 확장 (`opencross.exe`를 설치 PC에서 직접 고침)
+  - 메뉴·전투 명령·이름 입력의 한국어, 자음·모음·받침을 합쳐 쓰는 한글 이름 입력, 대화 로그 창의 글자 칸 확장 (`opencross.exe`를 설치 PC에서 직접 고침)
 
 **오프닝·엔딩 자막 영상 (OpenCross 전용)**
 - 패치에 들어 있지 않습니다. OpenCross가 있으면 `설치.bat` 이 게임의 `data\movie.dat` 로 그 PC에서 만듭니다(영상 3개, 약 200 MB).
@@ -49,7 +49,7 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
 
 - [CHRONO CROSS: THE RADICAL DREAMERS EDITION (Steam)](https://store.steampowered.com/app/1133760/)
 - (권장) [OpenCross](https://github.com/sp-hy/OpenCross/releases): `opencross.exe` 와 `XINPUT9_1_0.dll` 을 게임 폴더에 넣습니다.
-  - 시작할 때의 주의 화면, 조작 안내 이미지, 오프닝·엔딩 자막, 배경의 글씨, 메뉴 한국어(exe 안에 든 낱말)는 OpenCross에서만 나옵니다. 한글 이름 입력은 OpenCross 없이도 나옵니다(크로노 크로스는 0.1.7부터 공식 실행 파일에서도 같은 161자, RADICAL DREAMERS는 자음·모음 입력).
+  - 시작할 때의 주의 화면, 조작 안내 이미지, 오프닝·엔딩 자막, 배경의 글씨, 메뉴 한국어(exe 안에 든 낱말)는 OpenCross에서만 나옵니다. 한글 이름 입력은 OpenCross 없이도 나옵니다(크로노 크로스는 0.1.7부터 공식 실행 파일에서도 161자 가운데 고르기, RADICAL DREAMERS는 자음·모음 입력). 크로노 크로스에서 자음·모음을 합쳐 쓰는 이름 입력은 OpenCross에서만 나옵니다(0.1.10).
   - `XINPUT9_1_0.dll` 은 공식 런처에 OPENCROSS 버튼을 추가합니다. 그래서 Steam의 플레이 버튼으로 OpenCross를 켤 수 있습니다.
     - 게임 파일은 바꾸지 않고, 지우면 버튼이 사라집니다.
     - 이 파일만 빠졌다면 OpenCross 안에서 Esc > Update 탭으로도 설치할 수 있습니다.
@@ -79,7 +79,21 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
 - **글꼴**(`fonts/`): SIL OFL 1.1
 - **게임:** 게임 파일과 원문 대사는 이 저장소에 없습니다. 설치 파일에도 게임 파일은 없고, 설치할 때 그 PC의 게임 파일로 만듭니다(아래 '빌드와 배포'). 원문을 가리켜야 하는 곳은 짧은 UI 낱말이나 원문의 해시(`text/rd/` 의 `jh`·`eh`, `text/movie_kr.tsv` 의 `jh`)만 씁니다. 빌드는 각자의 게임 파일로 합니다(`tools\setup.py`).
 
-## 상태 (0.1.9, 2026-12-20)
+## 상태 (0.1.10, 2026-12-22)
+
+0.1.10에서 바뀐 것은 하나입니다: OpenCross의 이름 입력에서 RADICAL DREAMERS처럼 자음·모음·받침을 골라 한글을 만듭니다(0.1.9까지는 가～사 / 아～하 두 쪽의 161자에서 고르기).
+- **쪽:**
+  - ㄱ～ㅎ 쪽: 위에서부터 자음 19자 두 줄, 모음 20자 두 줄, 받침 27자 세 줄. 받침은 칸 아래쪽에 작게 그려 자음과 구별합니다. ㅞ는 칸이 없고 ㅜ 다음에 ㅔ로 만듭니다(가로 10칸에 모음을 두 줄로 맞추려고).
+  - 가～하 쪽: 이름에 흔한 글자 81자(그대로 고르기). 영숫자 쪽과 문장부호는 전과 같습니다.
+- **합치기:** 자음 다음에 모음을 고르면 한 글자가 되고, 그 글자 다음에 받침을 고르면 붙습니다. 겹모음(ㅗ+ㅏ=ㅘ, ㅜ+ㅔ=ㅞ, ㅡ+ㅣ=ㅢ, ㅑ+ㅣ=ㅒ 등)과 겹받침(ㄹ+ㄱ=ㄺ 등)은 나누어 골라도 됩니다. 그 밖에는 고른 낱자가 그대로 들어갑니다. 바로 앞에 넣은 글자에만 합치고, 커서를 옮기면 새 글자로 칩니다.
+- **세이브:** 이름 입력 화면의 쪽과 세이브의 16바이트 이름 칸은 같은 표(`kJpGlyphChars`)를 씁니다. 지금까지의 음절 161자는 그 표에 그대로 두어 예전 세이브의 이름이 바뀌지 않습니다. 새 칸은 PS1 디스크의 일본어 글에만 쓰이는 한자 코드 162개에 넣고, 쪽을 만드는 코드가 그 코드를 읽게 했습니다. OpenCross는 정한 이름 전체를 `ext_save.dat`(UTF-8)에도 두고 불러올 때 그것을 먼저 씁니다.
+- **글꼴:** 낱자 51자(U+3131~3163)와 받침 27자(U+11A8~11C2)를 `font.dat` 의 일본어 슬롯 글꼴 6개에 더했습니다(`tools\font_jamo.ps1`: 큰 글꼴은 Noto Sans KR, 작은 글꼴은 Neo둥근모. 크기·자리·테두리·그림자는 그 글꼴의 '한'에서 잼).
+- **만드는 방법:** `tools\oc_name_kr.py` 가 원본마다 고칠 자리를 바이트 패턴으로 찾아(판마다 한 번씩만 나와야 함) `build\opencross\oc_name_kr.json` 을 만들고, `tools\oc_exe_patch.ps1` 이 이것을 명세에 넣습니다. 합치는 코드 172바이트는 `.text` 섹션 끝의 빈 공간에, 표 213바이트는 `.rdata` 끝의 빈 공간에 들어갑니다.
+  - 설치기는 명세에 있는 원본(v0.8.3, v0.8.4)에만 넣습니다. 모르는 OpenCross 판이면 0.1.9까지의 161자 쪽 그대로 설치하고 그렇게 알려 줍니다.
+- **확인한 것:**
+  - `tests\oc_name_check.py`: 고친 `opencross.exe`(v0.8.3, v0.8.4)를 Windows가 게임을 켤 때처럼 메모리에 올리고 이름 입력 함수를 직접 불러 봤습니다. 초성·중성·종성 11,172가지와 겹모음·겹받침을 칸을 하나씩 눌러 만든 결과, 무작위 키 48,000번(원본 exe 포함)의 결과가 모두 규칙과 같습니다. 고친 바이트는 이 고침과 표, 패치의 다른 고침 자리뿐입니다.
+  - 게임 화면(OpenCross v0.8.4, 1280×960, 2026-12-22): `name` 루트로 이름 입력 화면까지 가서 봤습니다(이야기 장면 전). ㅎ, ㅏ, 받침 ㄴ, ㄱ, ㅡ, 받침 ㄹ을 칸마다 눌러 이름 칸에 '한글'이 만들어지는 것, 두 쪽과 쪽 이름이 그려지는 것을 봤습니다. 작은 글꼴(클래식 화면)과 정한 이름이 대사에 나오는 것은 게임 화면으로는 보지 않았습니다.
+  - 설치기 점검(`tests\installer_check.ps1`): 진짜 `opencross.exe` 를 두고 새로 설치 226개(v0.8.4, v0.8.3), 0.1.9 위에 갱신 245개(v0.8.4, v0.8.3), 0.1.7 위에 갱신 245개(v0.8.4), `opencross.exe` 자리에 다른 exe를 두는 기본 점검 190개 항목이 모두 통과했습니다.
 
 0.1.9에서 바뀐 것은 하나입니다: OpenCross v0.8.4(2026-12-07)에서 새로 생기거나 바뀐 말을 한국어로 옮겼습니다. 패치 명세 하나가 v0.8.3과 v0.8.4를 모두 맡습니다.
 - **옮긴 것(v0.8.4에서 52곳 더, 788곳):**
@@ -119,7 +133,7 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
 - **크로노 크로스의 한글 이름 입력 (0.1.7: 공식 실행 파일에도):** 이름 입력의 가나 두 쪽이 한글 두 쪽(가～사: 초성 ㄱ~ㅅ, 아～하: ㅇ~ㅎ, 합쳐 161자)이 되고, 안내(이름을 입력하세요)·영숫자·결정·초기화도 한국어로 나옵니다. OpenCross의 이름 입력과 같은 글자, 같은 자리입니다.
   - 칸 하나는 PS1 게임 글꼴의 코드이고, exe는 그 코드를 `.rdata` 에 든 표(UTF-16)로 글자로 바꿉니다. 가나 두 쪽의 코드 161개가 가리키는 표 항목을 한글로 바꿨습니다(OpenCross 이름 입력표 `kJpGlyphChars` 와 같은 코드·음절). 입력한 이름은 RDE가 `ext_save.dat` 에 UTF-8로 두고 언어의 글꼴로 그리며, `font.dat` 의 일본어 슬롯 글꼴(`kb`, `kt`, `ik`)에 이 글자가 모두 있습니다.
   - `tools\cc_exe_patch.py` 가 `build\cc\cc_exe_patch.json`(exe 바이트 고침 9곳, 399바이트)을 만들고, 설치기는 원본 해시가 맞을 때만 고칩니다(원본은 `ChronoCrossKorean_backup`. 맞지 않으면 이것만 건너뜀).
-  - 한계: 정해진 161자에서 고릅니다. RADICAL DREAMERS처럼 자음·모음으로 글자를 만들려면 두 실행 파일(공식 exe, OpenCross)의 이름 입력 코드를 새로 짜야 합니다. OpenCross는 자주 업데이트되어 이 패치는 문자열과 표만 찾아 고칩니다(기계어를 고치면 판마다 깨짐. 0.1.8의 대화 로그 고침만 기계어이고, 그 바이트열이 그대로 있는 판에서만 고칩니다).
+  - 한계: 정해진 161자에서 고릅니다. RADICAL DREAMERS처럼 자음·모음으로 글자를 만들려면 이름 입력 코드를 새로 짜야 합니다. OpenCross는 0.1.10에서 그렇게 했고(위 0.1.10 항목), 공식 실행 파일은 아직 161자입니다.
   - 확인한 것: `tests\cc_name_check.py` 문제 0(exe의 기계어를 에뮬레이터로 돌려 원본과 견줌: 표를 읽는 칸 282개 중 바뀐 것은 가나 두 쪽의 161칸뿐이고 각각 OpenCross와 같은 음절, 화면의 말 6개, 고친 바이트가 표 항목과 말 자리뿐, 글꼴에 모든 글자). 게임 화면으로는 아직 보지 않았습니다.
 - **RADICAL DREAMERS (0.1.5: 일본어 슬롯):** shk-game-kr-translation의 번역 7,719줄(`text/rd/`, CC BY-NC-SA 4.0)을 `translate.txt` 의 **일본어 칸**에 넣었습니다. 한글 2,401자(완성형 2,350자 전부와 낱자 51자: 대사·메뉴의 글자와 이름 입력으로 만들 수 있는 글자. 0.1.6까지는 대사·메뉴에 쓰인 1,226자)는 나눔명조 ExtraBold로 글꼴 3개(본문 `ENFONT`, 기울임 `ENFONTI`, 이름 입력 `ENFONTN`)에 더했습니다. 타이틀의 부제 그림(`nusumenai_JP.png`)도 「― 훔칠 수 없는 보석 ―」으로 바꿨습니다.
   - RD의 일본어 모드는 `translate.txt` 를 읽지 않고 롬의 일본어를 그대로 그립니다(일본어 칸을 고쳐도 화면이 그대로였습니다). 그래서 `RADICALDREAMERS.exe` 를 고쳐, 런처 언어가 일본어(`config.ini` 의 `Language=5`)일 때 RD가 번역 글 모드(영어가 쓰는 모드)로 돌면서 글의 칸·메뉴 문구·부제 그림은 일본어 슬롯에서 가져오게 했습니다(`tools\rd_kr.json` 의 `exe`, 36곳). 크로노 크로스와 똑같이 런처 언어 日本語 = 한국어입니다.
@@ -159,7 +173,7 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
     - 0.1.5부터 영상은 패치에 넣지 않고 설치할 때 만듭니다. 패키지에는 한국어 줄을 그린 그림(`payload\movie\<영상>.layers`, 합쳐 1 MB 미만)과 만드는 프로그램의 소스(`movie_kr.cs`)만 있습니다. 설치기가 그 PC의 `csc.exe`(.NET Framework)로 컴파일해 게임의 `data\movie.dat` 에서 여섯 언어판을 꺼내 만듭니다.
     - 설치기가 만드는 영상의 그림(인코딩 전 프레임)은 빌드할 때 만든 것과 프레임마다 같습니다. 이 PC에서 `tools\movie_kr.ps1 -AsInstalled` 로 모든 프레임의 해시를 견줘 확인했고, 다른 PC에서는 아직 시험하지 못했습니다.
   - 배경의 글씨: 아르니 촌장(라디우스) 집 족자 「선택받은 자의 황홀과 불안」(0.1.2, `tools/room_kr.json`). 문장은 대사(1:473#9~11)의 번역을 따랐고, 글씨는 흘림 붓글씨(사물놀이체)입니다. 왼쪽 아래 작은 서명은 원본 그대로 둡니다. 획이 넷이라 ゴンジー(곤지, 촌장이 자리를 비울 때 대신 맡는 마을 사람, 1:467)로 보이기도 하지만, 일본 공략·위키 사이트에도 이 서명 이야기가 없어 확정하지 못했습니다. 대사에 나오는 다른 표지·벽보와 여러 방을 살폈지만, 문장으로 읽히는 글씨는 이것 하나였습니다(무늬 같은 글씨나 한 글자 표식은 그대로 둡니다).
-  - `opencross.exe` 의 일본어 UI 151곳, 한글 이름 입력표(161음절)
+  - `opencross.exe` 의 일본어 UI 151곳, 한글 이름 입력(0.1.10부터 자음·모음 합치기. 세이브의 이름 칸이 쓰는 표에는 음절 161자)
   - `opencross.exe` 의 설정 창(Esc): 탭, 항목, 도움말, 버튼, 알림 약 590곳과 가이드 오버레이·멀티플레이 채팅(0.1.2, `text/oc_ui_*.tsv`). 설정 창 글꼴(ImGui)을 맑은 고딕으로 바꾸고 글자 범위에 한글을 넣었습니다.
   - `opencross.exe` 의 대화 로그 창(0.1.8): 이 창은 ImGui가 아니라 게임 글꼴(일본어 슬롯은 `kt_70`)로 그립니다. 글자 텍스처(`render/text_batch.cpp` 의 `TextBatch`)의 세로 상한 `kMaxAtlasHeight` 를 4096에서 16384로 늘렸습니다.
     - v0.8.3의 `pack_glyphs` 에 이 상수가 세 곳에 컴파일되어 있습니다: 넘침 검사(`cmp eax, 1000h`), 텍스처 높이 상한(`mov eax, 1000h` / `test edx, 0FFFFF000h`), 갱신 영역의 초기값.
@@ -167,7 +181,8 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
     - 텍스처는 쓰는 줄만큼만 커집니다(그 로그로 약 4,600줄). D3D12와 Vulkan은 16384까지 허용합니다.
     - 영어로 남는 것: OpenCross가 이름으로도 쓰는 단어(`opencross.ini`·`mod.ini` 의 섹션·키와 같은 문자열 `Game`, `Language`, `Display`, `Mods`, `Debug`, `Enabled`...: MSVC가 같은 문자열을 하나로 합쳐 번역하면 설정을 못 읽습니다), 한글이 들어갈 자리가 모자란 짧은 말(`Auto-save`, `Monitor`, `Style`...), 숫자 표시, 디버그용 수치와 스크립트 이름
 - **남은 일:**
-  - 공식 실행 파일: 한글 이름 입력을 게임 화면에서 확인. exe 안에 컴파일된 일본어 낱말(메뉴·전투 명령·상태 이상·능력치·상점 등: 가나·한자가 두 글자 이상인 UTF-8 문자열 73개. OpenCross에서는 `opencross.exe` 를 고쳐 한국어)
+  - OpenCross: 정한 이름이 대사에 나오는 것과 클래식 화면의 이름 입력을 게임 화면에서 확인
+  - 공식 실행 파일: 한글 이름 입력을 게임 화면에서 확인, 자음·모음 이름 입력(OpenCross는 0.1.10에서 됨). exe 안에 컴파일된 일본어 낱말(메뉴·전투 명령·상태 이상·능력치·상점 등: 가나·한자가 두 글자 이상인 UTF-8 문자열 73개. OpenCross에서는 `opencross.exe` 를 고쳐 한국어)
   - 공식 실행 파일용 안내 이미지·영상·배경: `hd.dat` 재포장과 Bink 2 인코더 라이선스가 필요합니다.
   - 엔딩 영상·족자 번역 검수, 배경 글씨 더 찾기, 클래식(SD) 모드, 실제 플레이 점검
   - RADICAL DREAMERS: 아직 못 본 화면(타이틀, 선택지, 기울임 대사, 저장·불러오기, 0.1.6에서 바꾼 이름과 이름 입력에서 정한 이름이 나오는 장면) 확인, 조작 안내 그림, 번역 검수(shk 시트 7,719줄 중 검수 표시는 52줄)
@@ -184,7 +199,7 @@ CHRONO CROSS: THE RADICAL DREAMERS EDITION의 일본어 슬롯을 한국어로 �
 | `text/rd/` | RADICAL DREAMERS 번역 시트(shk-game-kr-translation, CC BY-NC-SA 4.0, `text/rd/README.md`) |
 | `fonts/neodgm/` | Neo둥근모(OFL) |
 | `fonts/nanummyeongjo/` | 나눔명조 ExtraBold(OFL): RADICAL DREAMERS 글꼴의 한글 |
-| `tests/` | OpenCross 화면 점검 스크립트(`run_route.ps1`, `routes/*.txt`, 시작 화면 `boot_shots.ps1`), RADICAL DREAMERS 화면 점검(`rd_check.ps1`), 한글 이름 입력 점검(RD `rd_name_check.py`, 공식 실행 파일 `cc_name_check.py`, x86 에뮬레이터 `x86emu.py`), 설치기 점검(`installer_check.ps1`) |
+| `tests/` | OpenCross 화면 점검 스크립트(`run_route.ps1`, `routes/*.txt`, 시작 화면 `boot_shots.ps1`), RADICAL DREAMERS 화면 점검(`rd_check.ps1`), 한글 이름 입력 점검(OpenCross `oc_name_check.py`, RD `rd_name_check.py`, 공식 실행 파일 `cc_name_check.py`, x86 에뮬레이터 `x86emu.py`), 설치기 점검(`installer_check.ps1`) |
 
 저장소에 넣지 않는 폴더(`.gitignore`):
 - `backup/` `orig/`: 게임 원본(`lang.dat`, `font.dat`, `CHRONOCROSS.exe` 등)과 그 압축 해제본. `tools\setup.py` 로 만듭니다(RADICAL DREAMERS 원본은 `tools\rd_kr.ps1`).
@@ -210,10 +225,12 @@ python -I tools\setup.py
 python -I tools\ui_overrides.py
 python -I tools\cc_text.py
 python -I tools\cc_font.py
+powershell -ExecutionPolicy Bypass -File tools\font_jamo.ps1
 python -I tools\cc_pack.py
 python -I tools\img_status.py
 python -I tools\img_guide.py build
 powershell -ExecutionPolicy Bypass -File tools\img_notice.ps1
+python -I tools\oc_name_kr.py
 powershell -ExecutionPolicy Bypass -File tools\oc_exe_patch.ps1
 python -I tools\cc_exe_patch.py
 ```
@@ -222,6 +239,7 @@ python -I tools\cc_exe_patch.py
 - `ui_overrides.py`: `text\override.tsv` 를 만듭니다.
 - `cc_text.py`: `build\lang\*` 를 만듭니다.
 - `cc_font.py`: `build\font.dat` 를 만듭니다.
+  - 그다음 `tools\font_jamo.ps1` 로 이름 입력의 낱자(U+3131~3163, 받침 U+11A8~11C2)를 일본어 슬롯 글꼴 6개에 더합니다(.NET Framework의 `csc.exe`, 이 PC의 Noto Sans KR). 글꼴을 새로 만들지 않고 이전 패키지의 것에 더하려면 `-FromPackage <패키지 폴더>`. 미리보기: `build\report\font_jamo_preview.png`
 - `cc_pack.py`: `build\lang.dat` 를 만듭니다.
   - 그다음 `python -I tools\text_check.py --rd` 로 만든 글을 원문과 견줘 봅니다(아래 '확인 방법').
 - `img_status.py`, `img_guide.py build`: `build\hd\*`(상태 표시와 조작 안내 이미지)를 만듭니다.
@@ -230,7 +248,8 @@ python -I tools\cc_exe_patch.py
   - 원본 그림은 PNG를 직접 풀어 읽습니다(GDI+는 `pHYs` 해상도로 크기를 바꾸고 `gAMA` 를 적용할 수 있음). 결과는 원본과 같은 헤더·청크·줄 필터로 씁니다.
   - 글꼴: 본고딕(Noto Sans KR Black·Medium, OFL). 일본어 원본 글꼴과 같은 계열입니다. 이 글꼴은 빌드하는 PC에만 있으면 됩니다(패키지에는 그림의 화소 차이만 들어감).
   - 한국어 문장은 스크립트 맨 위에 있습니다. `_` 는 줄을 바꾸지 않는 빈칸입니다.
-- `oc_exe_patch.ps1`: `build\opencross\opencross_patch.json`(설치기가 사용자의 `opencross.exe` 에 적용하는 명세)과 시험용 `build\opencross\opencross.exe` 를 만듭니다. Python 없이 돕니다.
+- `oc_name_kr.py`: OpenCross의 자음·모음 이름 입력. `backup\opencross_*.exe` 마다 고칠 자리(글자를 써넣는 코드, 쪽을 만드는 코드의 첫 코드 넷, 섹션 끝의 빈 공간)를 바이트 패턴으로 찾아 `build\opencross\oc_name_kr.json` 을 만듭니다. 쪽의 배치와 기계어가 하는 일은 그 스크립트 맨 위에 적었습니다. 배치 확인: `build\report\oc_name_jamo.txt`
+- `oc_exe_patch.ps1`: `build\opencross\opencross_patch.json`(설치기가 사용자의 `opencross.exe` 에 적용하는 명세)과 시험용 `build\opencross\opencross_<버전>.exe`(가장 새 판은 `opencross.exe` 로도)를 만듭니다. Python 없이 돕니다(`oc_name_kr.json` 은 먼저 만들어 둡니다).
   - 기준 원본: `backup\opencross_<버전>.exe` 전부(설치기가 게임 폴더 `ChronoCrossKorean_backup\opencross_<해시>.exe` 에 보관한 원본을 판 이름으로 복사. 지금은 v0.8.3, v0.8.4). 파일 버전 순으로 늘어놓고, 가장 새 판이 기준입니다. 골라 쓰려면 `-Original "<exe>|<exe>"`.
   - 명세 하나가 그 판들을 모두 맡습니다: `strings`(가장 새 판에 있는 행. 설치기는 못 찾은 수를 셈), `strings_older`(예전 판에만 있는 행: 새 판이 문구를 바꾸거나 뺀 것. 세지 않음), `known`(판마다 원본과 설치 결과의 SHA-256. 설치기는 아는 판이면 결과가 이 값일 때만 씀). 찾기와 고치기는 설치기의 함수(`Find-OcString`, `Patch-OpenCross`)를 그대로 써서, `known` 의 해시가 곧 설치기가 만드는 것입니다.
   - 새 OpenCross 판이 나오면: 그 원본을 `backup\opencross_<버전>.exe` 로 두고 돌립니다. 새 판에 없는 행은 `strings_older` 로 가고, 어느 판에도 없는 행은 문제로 알립니다. 새로 생긴 문구는 이 스크립트가 찾지 않으니, 먼저 `tools\oc_new_strings.py` 로 찾아 `text\oc_*.tsv` 에 더합니다(아래).
@@ -241,13 +260,14 @@ python -I tools\cc_exe_patch.py
        - 그 밖에 새 판에 없어진 행(`strings_older` 로 감), 문자열 둘 이상에 걸리는 접두 행, 이미 옮긴 문구를 새 코드가 다시 쓰는 곳도 알려 줍니다.
        - 소스 줄을 찾지 못한 짧은 문자열은 대부분 데이터 바이트라 수만 셉니다. 메시지처럼 보이는 ASCII 문구만 늘어놓고, 전부는 `--all` 로 봅니다. 가린 문자열은 `--show n12,n30` 처럼 번호로 골라 봅니다.
     3. 코드에서 어떻게 쓰이는지는 `hunks <json> <파일 이름 일부> [--grep <정규식>] [--context]` 로 봅니다(가려서 출력).
-    4. `oc_exe_patch.ps1` 로 명세를 다시 만든 뒤, `cmp <원본> <이전 결과 exe> <새 결과 exe>` 로 바뀐 문자열을 하나씩 확인합니다. `sites build\opencross\opencross_patch.json <원본 exe들>` 로는 바이트 고침(설정 창 글꼴 범위, 대화 로그)이 판마다 같은 함수의 같은 자리에 들어가는지 봅니다.
+    4. `python -I tools\oc_name_kr.py`(이름 입력의 고침 자리를 새 판에서 찾음. 못 찾으면 그 판은 음절 쪽으로 남음)와 `oc_exe_patch.ps1` 로 명세를 다시 만들고, `python -I tests\oc_name_check.py <원본> <결과 exe>` 로 이름 입력을 점검합니다. 그 뒤 `cmp <원본> <이전 결과 exe> <새 결과 exe>` 로 바뀐 문자열을 하나씩 확인합니다. `sites build\opencross\opencross_patch.json <원본 exe들>` 로는 바이트 고침(설정 창 글꼴 범위, 대화 로그)이 판마다 같은 함수의 같은 자리에 들어가는지 봅니다.
     5. 마지막으로 `tests\installer_check.ps1 -OpenCross <새 원본>` 을 돌립니다(아래 '확인 방법').
   - 문자열은 제자리에서 바꿉니다: 한국어 UTF-8이 원래 바이트 안에 들어가야 하고, 넘치면 `!! too long (n > m bytes)` 로 알려 줍니다. 영어 칸이 `…` 로 끝나면 그렇게 시작하는 문자열 하나를 뜻합니다(긴 도움말). 판마다 따로 찾아, 다른 판에서 다른 문자열이 되면 거부합니다(문구가 바뀐 것이니 판마다 더 긴 접두로 행을 나눕니다). 자리표시자(`%s`, `{}`)는 순서대로 남겨야 합니다(끝의 복수형 `s` 는 빼도 됩니다).
   - 문자열을 찾는 곳: 앞에 NUL이 있는 곳. 없으면 16바이트 경계에 있고 앞의 바이트가 글자가 아닌(제어 문자이거나 UTF-8이 아닌) 곳이 하나뿐일 때 그곳(v0.8.4는 도움말 둘을 숫자 상수 바로 뒤에 둡니다).
   - 앞뒤가 빈칸인 조각("Version ")은 OpenCross가 원래 길이 그대로 이어 붙이므로 NUL 대신 빈칸으로 채웁니다.
   - `opencross.ini`·`mod.ini` 의 섹션·키와 같은 문자열은 거부합니다(`$IniNames`).
-  - 이름 입력표는 이전 명세(`build\opencross\opencross_patch.json`, 다른 곳이면 `-GlyphsFrom <json>`)의 것을 그대로 씁니다. 처음 빌드할 때나 그 표를 바꿀 때는 `oc_exe_patch.py`(v0.8.2 `backup\opencross.exe` 기준, 게임 메뉴 문자열과 이름 입력표만)를 먼저 돌립니다.
+  - 세이브의 이름 칸이 쓰는 음절 161자(명세의 `glyphs`)는 이전 명세(`build\opencross\opencross_patch.json`, 다른 곳이면 `-GlyphsFrom <json>`)의 것을 그대로 씁니다. 바꾸면 예전 세이브의 이름이 달라지니, 바꿀 일이 없어야 합니다. 처음 빌드할 때는 `oc_exe_patch.py`(v0.8.2 `backup\opencross.exe` 기준, 게임 메뉴 문자열과 이 표만)를 먼저 돌립니다.
+  - 이름 입력 화면의 칸·합치기 코드는 `oc_name_kr.py` 의 것(명세의 `name_jamo`)입니다. 명세의 원본이 아닌 판에는 설치기가 넣지 않고 음절 161자의 두 쪽으로 설치합니다.
   - 확인: `powershell -ExecutionPolicy Bypass -File tests\run_route.ps1 settings -TestExe build\opencross\opencross.exe`
 - `cc_exe_patch.py`: `build\cc\cc_exe_patch.json`(설치기가 사용자의 `CHRONOCROSS.exe` 에 적용하는 바이트 고침)과 시험용 `build\cc\CHRONOCROSS.exe` 를 만듭니다. 기준 원본은 `backup\CHRONOCROSS.exe` 입니다.
   - 이름 입력표의 음절은 `oc_exe_patch.py` 의 것(OpenCross와 같음)을, 화면의 말은 `text\oc_exe_strings.tsv` 의 번역을 씁니다. 한국어 UTF-8이 원래 바이트 안에 들어가야 합니다.
@@ -306,11 +326,11 @@ powershell -ExecutionPolicy Bypass -File tools\rd_kr.ps1
 설치 파일은 다음으로 만들고, 폴더째 ZIP으로 묶어 [릴리스](https://github.com/kein6587/chronocross-rde-kr/releases)에 올립니다.
 
 ```powershell
-python -I tools\make_package.py 0.1.9
-python -I -c "import shutil; shutil.make_archive(r'build\release\0.1.9\ChronoCrossKorean-0.1.9', 'zip', 'dist', 'ChronoCrossKorean')"
+python -I tools\make_package.py 0.1.10
+python -I -c "import shutil; shutil.make_archive(r'build\release\0.1.10\ChronoCrossKorean-0.1.10', 'zip', 'dist', 'ChronoCrossKorean')"
 ```
 
-- `make_package.py` 는 `tools\make_package.ps1` 을 돌립니다(Python이 없으면 `powershell -ExecutionPolicy Bypass -File tools\make_package.ps1 -Version 0.1.9`). 결과는 `dist\ChronoCrossKorean\`(`설치.bat`, `제거.bat`, `읽어보기.txt`, `라이선스.txt`, `payload\`, 약 14 MB)입니다. `라이선스.txt` 는 패키지에 든 것(코드, 번역, OpenCross 문자열, 글꼴에서 만든 글리프)의 저작권 고지와 라이선스 전문(MIT, OFL 1.1, GPL-3.0)입니다. 50 MB가 넘는 파일은 조각으로 나눠 담습니다.
+- `make_package.py` 는 `tools\make_package.ps1` 을 돌립니다(Python이 없으면 `powershell -ExecutionPolicy Bypass -File tools\make_package.ps1 -Version 0.1.10`). 결과는 `dist\ChronoCrossKorean\`(`설치.bat`, `제거.bat`, `읽어보기.txt`, `라이선스.txt`, `payload\`, 약 14 MB)입니다. `라이선스.txt` 는 패키지에 든 것(코드, 번역, OpenCross 문자열, 글꼴에서 만든 글리프)의 저작권 고지와 라이선스 전문(MIT, OFL 1.1, GPL-3.0)입니다. 50 MB가 넘는 파일은 조각으로 나눠 담습니다.
 - 릴리스 ZIP(`build\release\<버전>\ChronoCrossKorean-<버전>.zip`)은 `ChronoCrossKorean` 폴더째 묶습니다. Python의 `zipfile` 은 경로를 `/` 로 나누고 한글 파일 이름에 UTF-8 표시를 붙입니다. 릴리스는 main의 태그 `v<버전>` 으로 만들어 이 ZIP을 올리고, 릴리스 노트에 그 SHA-256을 적습니다.
 - 패키지에는 게임 파일이 없습니다. 설치기가 그 PC의 원본으로 만듭니다.
 
@@ -390,6 +410,19 @@ python -I tests\rd_name_check.py
 - 글자 합치기: 정해 둔 입력들, 초성×중성(×종성) 11,172가지, 무작위 입력 3,000개를 모델과 견주고, 롬이 쓸 곳 말고는 쓰지 않는지
 - 기본 이름과 첫 커서 자리, 빈 이름일 때의 회색 이름, 글자표 글꼴 폭, 대사의 `[NAME]`(`0041F8D0` 에 정한 이름을 넣어 돌림)
 - 만든 글꼴에 이름 입력으로 만들 수 있는 글자가 모두 있는지, `translate.txt` 의 `[NAME]` 수
+
+OpenCross의 자음·모음 이름 입력은 `tests\oc_name_check.py` 로 봅니다. 게임을 켜지 않고, 고친 `opencross.exe` 를 Windows가 게임을 켤 때처럼 메모리에 올린 뒤(코드는 하나도 돌리지 않는 `DONT_RESOLVE_DLL_REFERENCES`) 이름 입력 함수(`NameEntry::press`)만 불러 키를 하나씩 눌러 봅니다. 몇 초 걸립니다.
+
+```powershell
+python -I tests\oc_name_check.py backup\opencross_0.8.4.exe build\opencross\opencross_0.8.4.exe
+```
+
+- 쪽: 고친 코드와 표가 만드는 두 쪽이 `oc_name_kr.py` 의 배치와 같은지, 문장부호와 영숫자 쪽은 원본 그대로인지, 세이브의 이름 칸이 쓰는 음절 161자가 그대로인지
+- 합치기: 초성×중성×종성 11,172가지와 겹모음·겹받침을 칸을 하나씩 눌러(이름의 첫 칸과 마지막 칸에서)
+- 무작위 키(칸, 지우기, 커서 이동) 48,000번을 따로 짠 규칙과 견주고, 원본 exe도 게임 원래 규칙과 견줌(점검 자체가 맞는지)
+- 고친 바이트가 이 고침, 표, 패치의 다른 고침 자리뿐인지
+
+여러 인자를 이어 주면(원본, 결과, 원본, 결과 …) 판마다 봅니다. 화면은 OpenCross 화면 점검의 `name` 루트로 봅니다(위).
 
 크로노 크로스 공식 실행 파일의 한글 이름 입력은 `tests\cc_name_check.py` 로 봅니다. 게임을 켜지 않고, 고친 exe(`build\cc\CHRONOCROSS.exe`)와 원본(`backup\CHRONOCROSS.exe`)의 기계어를 같은 에뮬레이터로 돌립니다. 몇 초 걸립니다.
 

@@ -357,16 +357,29 @@ function Find-OcString([byte[]]$b, [string]$text, [int]$lo, [int]$hi, [byte[]]$o
 }
 
 # opencross_patch.json 의 strings (지금 판의 문자열: 없으면 missing 으로 셈), strings_older (예전 판에만 있는 문자열)
+# name_jamo(tools\oc_name_kr.py): 이 원본의 고침이 있으면 이름 입력이 자음·모음을 합칩니다(칸, 합치는 코드, 두 쪽의 이름).
+#   모르는 판이면 지금까지처럼 음절 161자의 두 쪽
 function Patch-OpenCross([byte[]]$b, $spec) {
     $r = Get-Rdata $b; $lo = $r[0]; $hi = $r[1]
     $text = $Latin.GetString($b)
     $u32 = New-Object Text.UTF32Encoding($false, $false)
     $hits = 0; $missing = 0
+    $jamo = $null; $label = New-Object System.Collections.Hashtable([StringComparer]::Ordinal)
+    if ($spec.name_jamo) {
+        $sha = -join ([Security.Cryptography.SHA256]::Create().ComputeHash($b) | ForEach-Object { $_.ToString('X2') })
+        $v = $spec.name_jamo.versions.PSObject.Properties[$sha]
+        if ($v) {
+            $jamo = @($v.Value)
+            foreach ($e in $jamo) { if (-not (Test-At $b ([Convert]::ToInt32([string]$e[0], 16)) (Get-HexBytes ([string]$e[1])))) { $jamo = $null; break } }
+        }
+        if ($jamo) { foreach ($l in $spec.name_jamo.labels) { $label[[string]$l[0]] = [string]$l[1] } }
+    }
     $all = @(@($spec.strings) | ForEach-Object { , @($_, $true) }) + @(@($spec.strings_older) | Where-Object { $_ } | ForEach-Object { , @($_, $false) })
     foreach ($e in $all) {
         $s = $e[0]; $count = $e[1]
-        if ($s[0] -eq 'u8') { $old = [byte[]]($Utf8.GetBytes([string]$s[1]) + [byte[]](0)); $new = $Utf8.GetBytes([string]$s[2]); $step = 1 }
-        else { $old = [byte[]]($u32.GetBytes([string]$s[1]) + [byte[]](0, 0, 0, 0)); $new = $u32.GetBytes([string]$s[2]); $step = 4 }
+        $ko = [string]$s[2]; if ($label.ContainsKey([string]$s[1])) { $ko = $label[[string]$s[1]] }
+        if ($s[0] -eq 'u8') { $old = [byte[]]($Utf8.GetBytes([string]$s[1]) + [byte[]](0)); $new = $Utf8.GetBytes($ko); $step = 1 }
+        else { $old = [byte[]]($u32.GetBytes([string]$s[1]) + [byte[]](0, 0, 0, 0)); $new = $u32.GetBytes($ko); $step = 4 }
         if ($new.Length -gt $old.Length - $step) { if ($count) { $missing++ }; continue }
         $use = Find-OcString $b $text $lo $hi $old $step
         if ($use.Count -eq 0) { if ($count) { $missing++ }; continue }
@@ -405,8 +418,12 @@ function Patch-OpenCross([byte[]]$b, $spec) {
         foreach ($g in $spec.glyphs) {
             if ($entries.ContainsKey([int]$g[0])) { [Array]::Copy([BitConverter]::GetBytes([uint32]$g[1]), 0, $b, $entries[[int]$g[0]] + 4, 4); $glyphs++ }
         }
-    }
-    return @{ hits = $hits; missing = $missing; glyphs = $glyphs; edits = $edits; labels = $labels }
+        if ($jamo) {
+            foreach ($g in $spec.name_jamo.glyphs) { if ($entries.ContainsKey([int]$g[0])) { [Array]::Copy([BitConverter]::GetBytes([uint32]$g[1]), 0, $b, $entries[[int]$g[0]] + 4, 4) } }
+        }
+    } else { $jamo = $null }
+    foreach ($e in $jamo) { $new = Get-HexBytes ([string]$e[2]); [Array]::Copy($new, 0, $b, [Convert]::ToInt32([string]$e[0], 16), $new.Length) }
+    return @{ hits = $hits; missing = $missing; glyphs = $glyphs; edits = $edits; labels = $labels; jamo = [bool]$jamo }
 }
 
 # ---------------------------------------------------------------- 자막 영상: 설치할 때 이 PC에서 만듭니다
@@ -699,7 +716,9 @@ function Install-Patch {
             if ($known) { $note = " (OpenCross v$($known.version))" }
             elseif ($res.missing) { $note = " (이 버전에 없는 문자열 $($res.missing)개는 원래대로 남음)" }
             $font = ''; if ($res.labels.Count) { $font = ', ' + ($res.labels -join ', ') }
-            Say ("  opencross.exe : UI 문자열 {0}곳(설정 창 포함), 이름 입력표 {1}칸 한국어{2}{3}" -f $res.hits, $res.glyphs, $font, $note) 'Green'
+            $names = "이름 입력표 $($res.glyphs)칸 한국어"; if ($res.jamo) { $names = '이름 입력(자음·모음을 합쳐 한글)' }
+            elseif ($Spec.name_jamo) { $note += ' (이 판에서는 이름을 음절 표에서 고름)' }
+            Say ("  opencross.exe : UI 문자열 {0}곳(설정 창 포함), {1}{2}{3}" -f $res.hits, $names, $font, $note) 'Green'
         }
         # 영상은 몇 분 걸립니다: 여기까지 한 일을 먼저 적어 둡니다 (도중에 창을 닫아도 제거.bat 이 되돌릴 수 있게)
         $state['version'] = $Manifest.version
@@ -713,7 +732,7 @@ function Install-Patch {
     Say ''
     Say '설치가 끝났습니다.' 'Cyan'
     Say '  - 공식 런처: 언어(Text)가 日本語 로 되어 있으면 한국어로 나옵니다.'
-    if ($cc) { Say '  - 이름 입력(CHRONO CROSS 버튼): 가～사 / 아～하 두 쪽에서 한글 161자를 고릅니다 (OpenCross와 같은 글자).' }
+    if ($cc) { Say '  - 이름 입력(CHRONO CROSS 버튼): 가～사 / 아～하 두 쪽에서 한글 161자를 고릅니다. 자음·모음을 합쳐 쓰는 이름 입력은 OpenCross에서 나옵니다.' }
     if ($rd) { Say '  - RADICAL DREAMERS: 런처의 RADICAL DREAMERS 버튼. 크로노 크로스처럼 런처 언어가 日本語 일 때 한국어로 나옵니다 (이름은 자음·모음으로 한글 입력).' }
     if (Test-Path -LiteralPath $exe) {
         if (Test-Path -LiteralPath (Join-Path $game 'XINPUT9_1_0.dll')) { Say '  - OpenCross: Steam에서 플레이 > 런처 맨 위의 OPENCROSS 버튼 (Enter)' }

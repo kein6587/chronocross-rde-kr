@@ -33,7 +33,7 @@ $Ellipsis = [string][char]0x2026
 
 # the installer's functions
 $ast = [Management.Automation.Language.Parser]::ParseFile((Join-Path $root 'installer\installer.ps1'), [ref]$null, [ref]$null)
-foreach ($fn in 'Get-Rdata', 'Test-At', 'Test-NotText', 'Find-OcString', 'Patch-OpenCross') {
+foreach ($fn in 'Get-HexBytes', 'Get-Rdata', 'Test-At', 'Test-NotText', 'Find-OcString', 'Patch-OpenCross') {
     $f = $ast.Find({ param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $fn }, $true)
     if (-not $f) { throw "installer\installer.ps1 has no function $fn" }
     . ([scriptblock]::Create($f.Extent.Text))
@@ -253,7 +253,15 @@ else {
     }
 }
 
-# 5) the spec: strings the newest original has, then those only older ones have; the name entry's Hangul pages
+# 5) the jamo name entry (tools\oc_name_kr.py: a consonant, a vowel and a final join into a syllable): its edits for each
+# original, its cells and tab labels. An original it has no edits for keeps the syllable pages of `glyphs`.
+$jamoPath = Join-Path $outDir 'oc_name_kr.json'
+if (-not (Test-Path -LiteralPath $jamoPath)) { throw 'build\opencross\oc_name_kr.json is missing: run python -I tools\oc_name_kr.py first' }
+$jamoText = [IO.File]::ReadAllText($jamoPath, $Utf8).Trim()
+$jamo = $jamoText | ConvertFrom-Json
+foreach ($v in $vers) { if (-not $jamo.versions.PSObject.Properties[(Sha $v.bytes)]) { $problems.Add("v$($v.version): no jamo name entry (run python -I tools\oc_name_kr.py again)") } }
+
+# 6) the spec: strings the newest original has, then those only older ones have; the name entry's Hangul pages
 # (kJpGlyphChars codes -> syllables) as tools\oc_exe_patch.py made them
 $now = New-Object System.Collections.Generic.List[object]; $older = New-Object System.Collections.Generic.List[object]
 foreach ($e in $entries) {
@@ -270,8 +278,10 @@ $spec = [ordered]@{
     glyph_table_head = $prev.glyph_table_head
     glyphs = $prev.glyphs
 }
+# the spec's text: the jamo part as oc_name_kr.py wrote it (ConvertTo-Json would wrap its nested arrays)
+function Get-SpecText { $t = $spec | ConvertTo-Json -Depth 5 -Compress; return $t.Substring(0, $t.Length - 1) + ',"name_jamo":' + $jamoText + '}' }
 # what the installer makes of each original, from the spec as it reads it
-$parsed = ($spec | ConvertTo-Json -Depth 5 -Compress) | ConvertFrom-Json
+$parsed = (Get-SpecText) | ConvertFrom-Json
 $known = New-Object System.Collections.Generic.List[object]
 $report = New-Object System.Collections.Generic.List[string]
 foreach ($v in $vers) {
@@ -279,16 +289,19 @@ foreach ($v in $vers) {
     $res = Patch-OpenCross $b $parsed
     $sha = Sha $b
     $known.Add([ordered]@{ version = $v.version; original = (Sha $v.bytes); patched = $sha })
-    $report.Add(("v{0} {1}: {2} string places, {3} strings of the newest not in it, {4} name entry cells, {5} byte edits ({6}) -> {7}" -f
-        $v.version, (Sha $v.bytes).Substring(0, 8), $res.hits, $res.missing, $res.glyphs, $res.edits, ($res.labels -join ', '), $sha.Substring(0, 16)))
+    $report.Add(("v{0} {1}: {2} string places, {3} strings of the newest not in it, {4} name record codes, jamo name entry {5}, {6} byte edits ({7}) -> {8}" -f
+        $v.version, (Sha $v.bytes).Substring(0, 8), $res.hits, $res.missing, $res.glyphs, $res.jamo, $res.edits, ($res.labels -join ', '), $sha.Substring(0, 16)))
+    if (-not $res.jamo) { $problems.Add("v$($v.version): the jamo name entry was not applied") }
     if ($res.edits -ne $bytes.Count) { $problems.Add("v$($v.version): $($res.edits) of the $($bytes.Count) byte edits found") }
     if ($res.glyphs -ne @($prev.glyphs).Count) { $problems.Add("v$($v.version): $($res.glyphs) of the $(@($prev.glyphs).Count) name entry cells") }
+    # each result to test (tests\oc_name_check.py); the newest also as opencross.exe
+    [IO.File]::WriteAllBytes((Join-Path $outDir "opencross_$($v.version).exe"), $b)
     if ($v -eq $newest) { [IO.File]::WriteAllBytes((Join-Path $outDir 'opencross.exe'), $b) }
 }
 $spec.opencross_original_sha256 = $known[$known.Count - 1].original
 $spec.opencross_patched_sha256 = $known[$known.Count - 1].patched
 $spec.known = $known
-[IO.File]::WriteAllText($specPath, ($spec | ConvertTo-Json -Depth 5 -Compress), $Utf8)
+[IO.File]::WriteAllText($specPath, (Get-SpecText), $Utf8)
 
 $jp = @($entries | Where-Object { $_.kind -eq 'jp' }).Count; $ui = @($entries | Where-Object { $_.kind -eq 'ui' }).Count
 "{0} strings ({1} Japanese menu words, {2} settings window words, the font file): {3} in v{4}, {5} only in older originals; {6} byte edits, {7} name entry cells" -f $entries.Count, $jp, $ui, $now.Count, $newest.version, $older.Count, $bytes.Count, @($prev.glyphs).Count
