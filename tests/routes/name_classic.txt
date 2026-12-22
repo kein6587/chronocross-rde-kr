@@ -1,0 +1,24 @@
+# The jamo name entry in classic art (the small, pixel fonts): page 1 with its groups 자음, 모음, 받침, page 2 (특수문자).
+# ini Video.ArtMode=original
+0 wait flow title 6000
++120 action
++120 action
++120 action
++90 action
+- wait guide 1 2400
++30 tap confirm
+- wait guide 2 1200
++30 tap confirm
+- wait flow name 2400
+# into page 1's grid, the first vowel
++60 tap confirm
++20 tap down
++10 tap down
++40 screenshot nc_page1.png
+# page 2
++10 tap up
++10 tap up
++10 tap up
++20 tap down
++40 screenshot nc_page2.png
++10 quit

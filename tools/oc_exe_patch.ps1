@@ -253,8 +253,8 @@ else {
     }
 }
 
-# 5) the jamo name entry (tools\oc_name_kr.py: a consonant, a vowel and a final join into a syllable): its edits for each
-# original, its cells and tab labels. An original it has no edits for keeps the syllable pages of `glyphs`.
+# 5) the jamo name entry (tools\oc_name_kr.py: a consonant, a vowel and a final join into a syllable; special characters):
+# its edits for each original and its two tabs' labels. An original it has no edits for keeps the syllable pages of `glyphs`.
 $jamoPath = Join-Path $outDir 'oc_name_kr.json'
 if (-not (Test-Path -LiteralPath $jamoPath)) { throw 'build\opencross\oc_name_kr.json is missing: run python -I tools\oc_name_kr.py first' }
 $jamoText = [IO.File]::ReadAllText($jamoPath, $Utf8).Trim()

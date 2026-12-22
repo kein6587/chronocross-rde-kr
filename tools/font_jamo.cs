@@ -1,17 +1,19 @@
-// font_jamo.cs: the Hangul letters of the jamo name entry (tools\oc_name_kr.py), added to the Japanese spritefonts of a
-// font.dat that already has the Hangul syllables (tools\cc_font.py).
+// font_jamo.cs: the characters of OpenCross's jamo name entry (tools\oc_name_kr.py), added to the Japanese spritefonts of
+// a font.dat that already has the Hangul syllables (tools\cc_font.py).
 //
-//   font_jamo.exe <font.dat> <out font.dat> [<preview.png>]     adds the letters each font lacks
-//   font_jamo.exe <font.dat> - <preview.png>                    only the preview
+//   font_jamo.exe <font.dat> <out font.dat> <characters.txt> [<preview.png>]     adds what each font lacks
+//   font_jamo.exe <font.dat> - <characters.txt> <preview.png>                    only the preview
 //
-// Added to large/small _font_kb, _kt, _ik: the 51 compatibility jamo U+3131..3163 (a letter alone) and the 27 finals
+// Added to large/small _font_kb, _kt, _ik: the 51 compatibility jamo U+3131..3163 (a letter alone), the 27 finals
 // U+11A8..11C2 (a final's cell on the name entry), drawn as the font draws them in a syllable, at the bottom: the
-// strokes of '으' + final under its ㅡ.
+// strokes of '으' + final under its ㅡ; and the other characters of <characters.txt> (build\opencross\oc_name_chars.txt:
+// the special characters; the game's _ik, a menu font, lacks 64 of them).
 //
 // Layers (B4G4R4A4, as cc_font.py): R = body, G = body + outline, B = A = G and G shifted right-down (shadow). Size and
 // place come from the font's own '한': the new font's '한' lands on it, body on body, the same outline and shadow.
 //   large fonts  Noto Sans KR (SIL OFL 1.1; installed on this PC), the weight whose ㅣ stroke is closest to the font's
-//   small fonts  Neo둥근모 (SIL OFL 1.1, fonts\neodgm): its 16 px pixels, as many texture pixels each as '한' gives
+//   small fonts  Neo둥근모 (SIL OFL 1.1, fonts\neodgm): its 16 px pixels, as many texture pixels each as '한' gives; a
+//                character it lacks is Noto Sans KR's, turned into such pixels
 //
 // .NET Framework 4.5 or later, C# 5 (csc.exe); no download, no other tool.
 using System;
@@ -320,14 +322,15 @@ namespace FontJamo
 
     static class Program
     {
-        const string Compat = "ㄱㄲㄳㄴㄵㄶㄷㄸㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅃㅄㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ";
+        static int[] Extra = new int[0];                                      // <characters.txt>, without the letters
+        static IEnumerable<int> Codes() { return Enumerable.Range(0x3131, 51).Concat(Enumerable.Range(0x11A8, 27)).Concat(Extra); }
 
-        static IEnumerable<int> Codes() { return Enumerable.Range(0x3131, 51).Concat(Enumerable.Range(0x11A8, 27)); }
+        static bool IsFinal(int code) { return code >= 0x11A8 && code <= 0x11C2; }
 
         // the text of a code in the drawing font, and whether only its final's strokes are drawn
         static string TextOf(int code, out bool final)
         {
-            final = code < 0x3000;
+            final = IsFinal(code);
             return final ? ((char)(0xC73C + code - 0x11A7)).ToString() : ((char)code).ToString();   // 으 + the final
         }
 
@@ -368,7 +371,22 @@ namespace FontJamo
             return new[] { l, t, r + 1, b + 1 };
         }
 
-        static List<Tile> Small(Sprite s, Style st, FontFamily fam)
+        // a character the pixel font lacks: the outline font at the size and place of the pixel font's '한', a pixel is ink
+        // when enough of it is covered (a third: Noto's outlines are thinner than a pixel at this size)
+        static bool[,] PixelsOf(FontFamily outline, int[] han, string text)
+        {
+            float em = EmFor(outline, FontStyle.Regular, han[3] - han[1]);
+            RectangleF b; using (var h = Draw.Path(outline, FontStyle.Regular, em, "한")) b = h.GetBounds();
+            var o = new bool[40, 40];
+            using (var p = Draw.Path(outline, FontStyle.Regular, em, text))
+            {
+                var c = Draw.Fill(p, 0, 40, 40, (han[0] + han[2]) / 2f - (b.Left + b.Width / 2), (han[1] + han[3]) / 2f - (b.Top + b.Height / 2));
+                for (int y = 0; y < 40; y++) for (int x = 0; x < 40; x++) o[y, x] = c[y, x] >= 0.3f;
+            }
+            return o;
+        }
+
+        static List<Tile> Small(Sprite s, Style st, FontFamily fam, ICollection<int> has, FontFamily outline)
         {
             var han = PixBox(Pixels(fam, "한", false));
             float k = st.Body.Height / (han[3] - han[1]);
@@ -379,7 +397,7 @@ namespace FontJamo
             {
                 if (s.By.ContainsKey(code)) continue;
                 bool final; var text = TextOf(code, out final);
-                var px = Pixels(fam, text, final);
+                var px = final || has.Contains(code) ? Pixels(fam, text, final) : PixelsOf(outline, han, text);
                 var r = new float[h, w]; var g = new float[h, w];
                 for (int y = 0; y < h; y++)
                     for (int x = 0; x < w; x++)
@@ -414,7 +432,7 @@ namespace FontJamo
 
         static float EmFor(FontFamily f, FontStyle fs, float height)
         {
-            float lo = 20, hi = 300;
+            float lo = 4, hi = 300;
             for (int i = 0; i < 30; i++)
             {
                 float mid = (lo + hi) / 2;
@@ -423,14 +441,27 @@ namespace FontJamo
             return (lo + hi) / 2;
         }
 
+        [STAThread]
         static int Main(string[] a)
         {
             Console.OutputEncoding = new UTF8Encoding(false);
-            if (a.Length < 2) { Console.WriteLine("font_jamo.exe <font.dat> <out font.dat | -> [<preview.png>]"); return 2; }
+            try { return Run(a); }
+            catch (Exception e) { for (; e != null; e = e.InnerException) Console.WriteLine("!! {0}: {1}\n{2}", e.GetType().Name, e.Message, e.StackTrace); return 1; }
+        }
+
+        static int Run(string[] a)
+        {
+            if (a.Length < 3) { Console.WriteLine("font_jamo.exe <font.dat> <out font.dat | -> <characters.txt> [<preview.png>]"); return 2; }
+            Extra = File.ReadAllText(a[2], Encoding.UTF8).Select(c => (int)c).Where(c => c > 0x20 && c != 0xFEFF && !(c >= 0x3131 && c <= 0x3163) && !(c >= 0x11A8 && c <= 0x11C2) && !(c >= 0xAC00 && c <= 0xD7A3)).Distinct().ToArray();
             var root = System.IO.Path.GetDirectoryName(System.IO.Path.GetDirectoryName(System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location)));
             var priv = new PrivateFontCollection();
             priv.AddFontFile(System.IO.Path.Combine(root, "fonts", "neodgm", "neodgm.ttf"));
             var neo = priv.Families[0];
+            // the characters of each drawing font (GDI+ would silently take a missing one from another font)
+            Func<string, ICollection<int>> cmap = f => new HashSet<int>(new System.Windows.Media.GlyphTypeface(new Uri(f)).CharacterToGlyphMap.Keys);
+            var neoHas = cmap(System.IO.Path.Combine(root, "fonts", "neodgm", "neodgm.ttf"));
+            var notoFile = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "NotoSansKR-VF.ttf");
+            if (File.Exists(notoFile)) { var lack = Extra.Except(cmap(notoFile)).ToArray(); if (lack.Length > 0) throw new Exception("Noto Sans KR lacks " + string.Join(" ", lack.Select(c => c.ToString("X4")))); }
             var noto = new[] { Tuple.Create("Noto Sans KR Medium", FontStyle.Regular), Tuple.Create("Noto Sans KR", FontStyle.Bold), Tuple.Create("Noto Sans KR Black", FontStyle.Regular) };
             var members = Zip.Read(a[0]);
             var names = members.Where(m => System.Text.RegularExpressions.Regex.IsMatch(m.Name, "^(large|small)_font_(kb|kt|ik)_70\\.spritefont$")).Select(m => m.Name).ToList();
@@ -459,11 +490,15 @@ namespace FontJamo
                     }
                     how = string.Format("{0} {1} em {2:0.0} (stroke {3}, candidates{4})", best.Item1, best.Item2, em, st.Stem, stems);
                 }
-                else { tiles = Small(s, st, neo); how = "Neo둥근모"; }
-                Console.WriteLine("{0,-28} +{1} letters, outline {2}, shadow {3}, advance {4:0.0} | {5}", n, tiles.Count, st.Outline, st.Shadow, st.Advance, how);
+                else
+                {
+                    using (var f = new FontFamily("Noto Sans KR Medium")) tiles = Small(s, st, neo, neoHas, f);
+                    how = string.Format("Neo둥근모, {0} from Noto Sans KR Medium", tiles.Count(t => !IsFinal(t.Code) && !neoHas.Contains(t.Code)));
+                }
+                Console.WriteLine("{0,-28} +{1} characters, outline {2}, shadow {3}, advance {4:0.0} | {5}", n, tiles.Count, st.Outline, st.Shadow, st.Advance, how);
                 made[n] = Tuple.Create(s, tiles, how);
             }
-            if (a.Length > 2) Preview(a[2], made, names);
+            if (a.Length > 3) Preview(a[3], made, names);
             if (a[1] == "-") return 0;
             var packed = new Zip.Member[members.Count];
             // three at a time: a large atlas is 250 MB unpacked
@@ -483,6 +518,7 @@ namespace FontJamo
             string[] rows = { "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅ", "ㅆㅇㅈㅉㅊㅋㅌㅍㅎ", "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘ", "ㅙㅚㅛㅜㅝㅟㅠㅡㅢㅣ",
                               string.Concat(Enumerable.Range(0x11A8, 10).Select(c => (char)c)), string.Concat(Enumerable.Range(0x11B2, 10).Select(c => (char)c)),
                               string.Concat(Enumerable.Range(0x11BC, 7).Select(c => (char)c)), "세르주가각닭" };
+            rows = rows.Concat(Enumerable.Range(0, (Extra.Length + 9) / 10).Select(r => string.Concat(Extra.Skip(10 * r).Take(10).Select(c => (char)c)))).ToArray();
             int cw = 110, ch = 118, pw = cw * 10 + 20, ph = ch * rows.Length + 20;
             using (var bmp = new Bitmap(pw * 3, ph * 2, PixelFormat.Format32bppRgb))
             using (var g = Graphics.FromImage(bmp))

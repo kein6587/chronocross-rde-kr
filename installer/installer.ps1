@@ -357,8 +357,8 @@ function Find-OcString([byte[]]$b, [string]$text, [int]$lo, [int]$hi, [byte[]]$o
 }
 
 # opencross_patch.json 의 strings (지금 판의 문자열: 없으면 missing 으로 셈), strings_older (예전 판에만 있는 문자열)
-# name_jamo(tools\oc_name_kr.py): 이 원본의 고침이 있으면 이름 입력이 자음·모음을 합칩니다(칸, 합치는 코드, 두 쪽의 이름).
-#   모르는 판이면 지금까지처럼 음절 161자의 두 쪽
+# name_jamo(tools\oc_name_kr.py): 이 원본의 고침이 있으면 이름 입력이 자음·모음을 합칩니다(두 쪽의 칸, 합치는 코드,
+#   자음·모음·받침 이름표, 두 쪽의 이름). 모르는 판이면 지금까지처럼 음절 161자의 두 쪽
 function Patch-OpenCross([byte[]]$b, $spec) {
     $r = Get-Rdata $b; $lo = $r[0]; $hi = $r[1]
     $text = $Latin.GetString($b)
@@ -418,10 +418,7 @@ function Patch-OpenCross([byte[]]$b, $spec) {
         foreach ($g in $spec.glyphs) {
             if ($entries.ContainsKey([int]$g[0])) { [Array]::Copy([BitConverter]::GetBytes([uint32]$g[1]), 0, $b, $entries[[int]$g[0]] + 4, 4); $glyphs++ }
         }
-        if ($jamo) {
-            foreach ($g in $spec.name_jamo.glyphs) { if ($entries.ContainsKey([int]$g[0])) { [Array]::Copy([BitConverter]::GetBytes([uint32]$g[1]), 0, $b, $entries[[int]$g[0]] + 4, 4) } }
-        }
-    } else { $jamo = $null }
+    }
     foreach ($e in $jamo) { $new = Get-HexBytes ([string]$e[2]); [Array]::Copy($new, 0, $b, [Convert]::ToInt32([string]$e[0], 16), $new.Length) }
     return @{ hits = $hits; missing = $missing; glyphs = $glyphs; edits = $edits; labels = $labels; jamo = [bool]$jamo }
 }

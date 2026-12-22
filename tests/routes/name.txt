@@ -1,4 +1,5 @@
-# New Game -> name entry (0.1.10: jamo). Page 1 (ㄱ～ㅎ), then 한글 typed cell by cell, then page 2 (가～하).
+# New Game -> name entry (0.1.10: jamo). Page 1 (ㄱ～ㅎ: the groups 자음, 모음, 받침), 한글 typed cell by cell, then page 2
+# (특수문자) and a heart from it.
 0 wait flow title 6000
 +120 action
 +120 action
@@ -23,6 +24,7 @@
 +10 tap right
 +10 tap right
 +10 tap confirm
++20 screenshot nm_initial.png
 # ㅏ: row 2, column 0
 +10 tap down
 +10 tap left
@@ -34,6 +36,7 @@
 +10 tap left
 +10 tap left
 +10 tap confirm
++20 screenshot nm_vowel.png
 # final ㄴ: row 4, column 3 -> 한
 +10 tap down
 +10 tap down
@@ -65,13 +68,23 @@
 # final ㄹ: row 4, column 7 -> 글
 +10 tap down
 +10 tap confirm
-+40 screenshot nm_typed.png
-# page 2: up out of the grid, then the next tab
-+10 tap up
-+10 tap up
-+10 tap up
-+10 tap up
-+10 tap up
++40 screenshot nm_final.png
+# the last row of the page is row 6: from there down to the buttons (page 1's tab), then the next tab
++10 tap down
++10 tap down
++10 tap down
 +20 tap down
 +40 screenshot nm_page2.png
+# page 2, from row 6, column 7 to the heart at row 8, column 1
+- tap confirm
++20 tap down
++10 tap down
++10 tap left
++10 tap left
++10 tap left
++10 tap left
++10 tap left
++10 tap left
++10 tap confirm
++40 screenshot nm_heart.png
 +10 quit
